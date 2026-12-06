@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тайский Тур-Помощник 🇹🇭</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        thai: ['"Noto Sans Thai"', 'sans-serif'],
+                    },
+                    colors: {
+                        tropical: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        sand: {
+                            50: '#fffdf9',
+                            100: '#fef7ea',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Скрытие скроллбара для горизонтальных табов */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Плавное появление модального окна */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+        /* Анимация пульсации при озвучке */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.5); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+        }
+        .speaking-active {
+            animation: pulseRing 1.2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-800 font-sans antialiased min-h-screen pb-20 selection:bg-tropical-100">
+
+    <!-- Верхняя фиксированная панель (Header) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+            <!-- Заголовок и переключатель пола -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl" role="img" aria-label="Thailand">🇹🇭</span>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-900 leading-tight">Тайский Помощник</h1>
+                        <p class="text-xs text-slate-500 font-medium">Нажми «Озвучить» или покажи экран</p>
+                    </div>
+                </div>
+
+                <!-- Переключатель пола -->
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/60" role="group" aria-label="Выбор пола">
+                    <button id="btn-male" onclick="setGender('male')" 
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 bg-tropical-600 text-white shadow-sm">
+                        <span>👨</span>
+                        <span>Муж (ครับ)</span>
+                    </button>
+                    <button id="btn-female" onclick="setGender('female')" 
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                        <span>👩</span>
+                        <span>Жен (ค่ะ)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Поиск -->
+            <div class="relative mb-2.5">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                    placeholder="Поиск фразы (например: сдача, неостро, такси)..."
+                    class="w-full pl-10 pr-9 py-2.5 bg-slate-100/80 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tropical-500 focus:bg-white transition-all">
+                <button id="clear-search" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Горизонтальные табы категорий -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pt-0.5">
+                <!-- Табы генерируются через JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="max-w-2xl mx-auto px-4 pt-4">
+        
+        <!-- Плашка с экстренными номерами (показывается в категории "Полиция и SOS" или при поиске экстренных слов) -->
+        <div id="emergency-banner" class="hidden mb-5 bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-xl">🚨</span>
+                <h2 class="text-sm font-bold text-rose-900 uppercase tracking-wide">Экстренные номера в Таиланде</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <a href="tel:1155" class="flex items-center justify-between bg-white p-3 rounded-xl border border-rose-100 shadow-sm active:scale-95 transition-transform">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">Туристическая полиция</div>
+                        <div class="text-base font-extrabold text-rose-600">1155</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm">📞</span>
+                </a>
+                <a href="tel:1178" class="flex items-center justify-between bg-white p-3 rounded-xl border border-rose-100 shadow-sm active:scale-95 transition-transform">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">Иммиграционная</div>
+                        <div class="text-base font-extrabold text-rose-600">1178</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm">📞</span>
+                </a>
+                <a href="tel:1669" class="flex items-center justify-between bg-white p-3 rounded-xl border border-rose-100 shadow-sm active:scale-95 transition-transform">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">Скорая помощь</div>
+                        <div class="text-base font-extrabold text-rose-600">1669</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🚑</span>
+                </a>
+                <a href="tel:191" class="flex items-center justify-between bg-white p-3 rounded-xl border border-rose-100 shadow-sm active:scale-95 transition-transform">
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">Полиция (общая)</div>
+                        <div class="text-base font-extrabold text-rose-600">191</div>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm">🚓</span>
+                </a>
+            </div>
+            <p class="text-xs text-rose-800/90 bg-white/70 p-2.5 rounded-xl border border-rose-100 leading-relaxed">
+                ⚠️ <strong>Важно:</strong> Не подписывайте документы на тайском языке, если не понимаете их содержания — попросите переводчика или используйте переводчик по фото.
+            </p>
+        </div>
+
+        <!-- Контейнер для карточек фраз или сетки цифр -->
+        <div id="content-container" class="space-y-3.5">
+            <!-- Контент рендерится через JS -->
+        </div>
+
+        <!-- Пустое состояние (если ничего не найдено или нет избранного) -->
+        <div id="empty-state" class="hidden text-center py-12 px-4">
+            <div class="text-4xl mb-3">🌴</div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">Ничего не найдено</h3>
+            <p id="empty-state-desc" class="text-sm text-slate-500">Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+        </div>
+
+    </main>
+
+    <!-- Модальное окно «На весь экран» -->
+    <div id="fullscreen-modal" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex flex-col justify-between p-5 text-white">
+        <div class="flex justify-between items-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-tropical-100 bg-white/10 px-3 py-1 rounded-full">Покажите экран тайцу</span>
+            <button onclick="closeFullscreen()" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="my-auto text-center px-2 modal-animate">
+            <p id="fs-ru" class="text-lg sm:text-xl text-slate-300 font-medium mb-6"></p>
+            <div id="fs-th" class="font-thai text-4xl sm:text-6xl font-bold leading-snug text-white mb-6 break-words"></div>
+            <p id="fs-tr" class="text-base sm:text-lg text-tropical-100 font-medium bg-white/10 inline-block px-4 py-1.5 rounded-xl"></p>
+        </div>
+
+        <div class="flex justify-center gap-3 pb-4">
+            <button id="fs-play-btn" class="flex-1 max-w-xs bg-tropical-500 hover:bg-tropical-600 active:scale-95 text-white font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2.5 transition-all text-base">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span>Озвучить</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 max-w-[90vw] transition-all">
+        <span id="toast-icon">ℹ️</span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- JavaScript логика приложения -->
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАННЫХ ФРАЗ И КАТЕГОРИЙ
+        // ==========================================
+        const CATEGORIES = [
+            { id: 'all', name: 'Все', icon: '✨' },
+            { id: 'favorites', name: 'Избранное', icon: '⭐' },
+            { id: 'politeness', name: 'Вежливость', icon: '🙏' },
+            { id: 'market', name: 'Рынок и торг', icon: '🛍️' },
+            { id: 'cafe', name: 'Кафе и еда', icon: '🍜' },
+            { id: 'taxi', name: 'Такси', icon: '🚕' },
+            { id: 'police', name: 'Полиция / SOS', icon: '🚨' },
+            { id: 'pharmacy_hotel', name: 'Аптека и отель', icon: '💊' },
+            { id: 'bike', name: 'Аренда байка', icon: '🛵' },
+            { id: 'numbers', name: 'Цифры', icon: '🔢' }
+        ];
+
+        // Используем плейсхолдеры {P} для вежливой частицы (ครับ / ค่ะ) и {PR} для транскрипции (кхрап / кха),
+        // а также {ME_TH} / {ME_TR} для местоимений "я/мой" (ผม/пхом для муж., ดิฉัน/дичан или ฉัน/чан для жен.)
+        const PHRASES = [
+            // --- 1. Вежливость и базовое общение ---
+            { id: 'p1', cat: 'politeness', ru: 'Здравствуйте', th: 'สวัสดี{P}', tr: 'са-ват-ди {PR}', polite: true },
+            { id: 'p2', cat: 'politeness', ru: 'Спасибо', th: 'ขอบคุณ{P}', tr: 'кхоп-кхун {PR}', polite: true },
+            { id: 'p3', cat: 'politeness', ru: 'Пожалуйста / Ничего страшного', th: 'ไม่เป็นไร{P}', tr: 'май пен рай {PR}', polite: true },
+            { id: 'p4', cat: 'politeness', ru: 'Извините / Простите', th: 'ขอโทษ{P}', tr: 'кхор-тхот {PR}', polite: true },
+            { id: 'p5', cat: 'politeness', ru: 'Как дела?', th: 'สบายดีไหม{P}', tr: 'са-баай-ди май {PR}?', polite: true },
+            { id: 'p6', cat: 'politeness', ru: 'Я не понимаю', th: 'ไม่เข้าใจ{P}', tr: 'май кау чай {PR}', polite: true },
+            { id: 'p7', cat: 'politeness', ru: 'Пожалуйста, говорите помедленнее', th: 'กรุณาพูดช้า ๆ หน่อยได้ไหม{P}', tr: 'каруна пхуут ча-ча ной дай май {PR}', polite: true },
+            { id: 'p8', cat: 'politeness', ru: 'Да / Нет', th: 'ใช่ / ไม่ใช่', tr: 'чай / май чай', polite: false },
+            { id: 'p9', cat: 'politeness', ru: 'До свидания', th: 'ลาก่อน{P}', tr: 'ла-гон {PR}', polite: true },
+
+            // --- 2. Рынок, покупки и торг ---
+            { id: 'm1', cat: 'market', ru: 'Сколько стоит?', th: 'ราคาเท่าไหร่{P}', tr: 'ра-кха тхао-рай {PR}?', polite: true },
+            { id: 'm2', cat: 'market', ru: 'Сколько стоит это?', th: 'อันนี้ราคาเท่าไหร่{P}', tr: 'ан ни ра-кха тхао-рай {PR}?', polite: true },
+            { id: 'm3', cat: 'market', ru: 'Слишком дорого', th: 'แพงไป{P}', tr: 'пхэнг пай {PR}', polite: true },
+            { id: 'm4', cat: 'market', ru: 'Можно скидку / дешевле?', th: 'ลดได้ไหม{P}', tr: 'лот даай май {PR}?', polite: true },
+            { id: 'm5', cat: 'market', ru: 'Можно примерить?', th: 'ลองได้ไหม{P}', tr: 'лонг даай май {PR}?', polite: true },
+            { id: 'm6', cat: 'market', ru: 'Есть другой размер / цвет?', th: 'มีไซส์ / สีอื่นไหม{P}', tr: 'ми сайз / си уын май {PR}?', polite: true },
+            { id: 'm7', cat: 'market', ru: 'Можно оплатить картой?', th: 'จ่ายด้วยบัตรได้ไหม{P}', tr: 'джай дуаи бат даай май {PR}?', polite: true },
+            { id: 'm8', cat: 'market', ru: 'Перевод по QR (PromptPay) можно?', th: 'โอนด้วยคิวอาร์ / พรอมเพย์ได้ไหม{P}', tr: 'он дуаи кью-ар / промптпэй даай май {PR}?', polite: true },
+            { id: 'm9', cat: 'market', ru: 'Чек, пожалуйста', th: 'ขอใบเสร็จด้วย{P}', tr: 'кхор бай-сет дуаи {PR}', polite: true },
+            { id: 'm10', cat: 'market', ru: 'Дайте сдачу / Есть сдача?', th: 'มีเงินทอนไหม{P}', tr: 'ми нгерн тхавн май {PR}?', polite: true },
+
+            // --- 3. Кафе, еда и рестораны ---
+            { id: 'c1', cat: 'cafe', ru: 'Хочу заказать (указать на блюдо)', th: 'เอาอันนี้{P}', tr: 'ау ан-ни {PR}', polite: true },
+            { id: 'c2', cat: 'cafe', ru: 'Неостро, пожалуйста', th: 'ไม่เผ็ด{P}', tr: 'май пхет {PR}', polite: true },
+            { id: 'c3', cat: 'cafe', ru: 'Без чили вообще', th: 'ไม่ใส่พริก{P}', tr: 'май сай прик {PR}', polite: true },
+            { id: 'c4', cat: 'cafe', ru: 'Без сахара', th: 'ไม่ใส่น้ำตาล{P}', tr: 'май сай нам-дтан {PR}', polite: true },
+            { id: 'c5', cat: 'cafe', ru: 'Без орехов', th: 'ไม่ใส่ถั่ว{P}', tr: 'май сай тхуа {PR}', polite: true },
+            { id: 'c6', cat: 'cafe', ru: 'У меня аллергия на морепродукты', th: 'ฉันแพ้อาหารทะเล{P}', tr: 'чан пхэ а-хан тха-лей {PR}', polite: true },
+            { id: 'c7', cat: 'cafe', ru: 'Можно без льда', th: 'ไม่ใส่น้ำแข็ง{P}', tr: 'май сай нам-кхенг {PR}', polite: true },
+            { id: 'c8', cat: 'cafe', ru: 'Вкусно!', th: 'อร่อยมาก{P}', tr: 'арой маак {PR}!', polite: true },
+            { id: 'c9', cat: 'cafe', ru: 'Счёт, пожалуйста', th: 'คิดเงินด้วย{P}', tr: 'кхит нгерн дуаи {PR}', polite: true },
+
+            // --- 4. Такси, транспорт и дорога ---
+            { id: 't1', cat: 'taxi', ru: 'Сколько до [этого места]?', th: 'ไปที่นี่ราคาเท่าไหร่{P}', tr: 'пай тхи-ни ра-кха тхао-рай {PR}?', polite: true },
+            { id: 't2', cat: 'taxi', ru: 'Включите таксометр, пожалуйста', th: 'เปิดมิเตอร์ด้วย{P}', tr: 'поит ми-тер дуаи {PR}', polite: true },
+            { id: 't3', cat: 'taxi', ru: 'По счётчику, пожалуйста', th: 'คิดตามมิเตอร์นะ{P}', tr: 'кхит там ми-тер на {PR}', polite: true },
+            { id: 't4', cat: 'taxi', ru: 'Остановите здесь', th: 'จอดที่นี่{P}', tr: 'йот тхи ни {PR}', polite: true },
+            { id: 't5', cat: 'taxi', ru: 'Поверните направо / налево', th: 'เลี้ยวขวา / เลี้ยวซ้าย', tr: 'лиао кхва / лиао саай', polite: false },
+            { id: 't6', cat: 'taxi', ru: 'Прямо / Назад', th: 'ตรงไป / กลับหลัง', tr: 'тронг-пай / глап-ланг', polite: false },
+            { id: 't7', cat: 'taxi', ru: 'Я заблудился, помогите', th: 'ฉันหลงทาง ช่วยด้วย{P}', tr: 'чан лонг тханг, чуаи дуаи {PR}', polite: true },
+            { id: 't8', cat: 'taxi', ru: 'Покажите на карте', th: 'ช่วยชี้ในแผนที่ให้หน่อย{P}', tr: 'чуаи чи най пхин-тхи хай ной {PR}', polite: true },
+
+            // --- 5. Полиция, штрафы и экстренные случаи ---
+            { id: 's1', cat: 'police', ru: 'Помогите!', th: 'ช่วยด้วย{P}', tr: 'чуаи дуаи {PR}!', polite: true },
+            { id: 's2', cat: 'police', ru: 'Позвоните в полицию', th: 'โทรตำรวจให้หน่อย{P}', tr: 'тхо там-руат хай ной {PR}', polite: true },
+            { id: 's3', cat: 'police', ru: 'Мне нужен врач', th: 'ต้องการพบหมอ{P}', tr: 'тонг-кан пхоп мо {PR}', polite: true },
+            { id: 's4', cat: 'police', ru: 'Я потерял(а) паспорт', th: 'หนังสือเดินทางหาย{P}', tr: 'нанг-сы дерн-тханг хаай {PR}', polite: true },
+            { id: 's5', cat: 'police', ru: 'Где находится посольство России?', th: 'สถานทูตรัสเซียอยู่ที่ไหน{P}', tr: 'сатхан-тхут рат-сиа йу тхи най {PR}?', polite: true },
+            { id: 's6', cat: 'police', ru: 'Вот мой паспорт', th: 'นี่คือหนังสือเดินทางของ{ME_TH}{P}', tr: 'ни кхы нанг-сы дерн-тханг кхонг {ME_TR} {PR}', polite: true },
+            { id: 's7', cat: 'police', ru: 'Вот мои международные права', th: 'นี่คือใบขับขี่ระหว่างประเทศของ{ME_TH}{P}', tr: 'ни кхы бай кхап-кхи ра-ванг бпра-тхет кхонг {ME_TR} {PR}', polite: true },
+            { id: 's8', cat: 'police', ru: 'Иностранные права подойдут?', th: 'ใบขับขี่ต่างประเทศใช้ได้ไหม{P}', tr: 'бай кхап-кхи дтанг-бпра-тхет чай даай май {PR}?', polite: true },
+            { id: 's9', cat: 'police', ru: 'За что этот штраф (квитанция)?', th: 'ใบสั่งนี้สำหรับอะไร{P}', tr: 'бай санг ни сам-рап а-рай {PR}?', polite: true },
+            { id: 's10', cat: 'police', ru: 'Я могу оплатить штраф здесь?', th: '{ME_TH}จ่ายค่าปรับที่นี่ได้ไหม{P}', tr: '{ME_TR} джай кха бпрап тхи-ни даай май {PR}?', polite: true },
+            { id: 's11', cat: 'police', ru: 'Сколько штраф за повреждения?', th: 'ค่าปรับความเสียหายเท่าไหร่{P}', tr: 'кха бпрап кхвам сиа-хаай тхао-рай {PR}?', polite: true },
+            { id: 's12', cat: 'police', ru: 'Какие документы нужны?', th: 'ต้องใช้เอกสารอะไรบ้าง{P}', tr: 'дтонг чай эк-га-сан а-рай банг {PR}?', polite: true },
+            { id: 's13', cat: 'police', ru: 'Где мне подписать?', th: 'เซ็นตรงไหน{P}', tr: 'сен дронг-най {PR}?', polite: true },
+            { id: 's14', cat: 'police', ru: 'Сколько дней это займёт?', th: 'ใช้เวลากี่วัน{P}', tr: 'чай ве-ла ги ван {PR}?', polite: true },
+
+            // --- 6. Аптека и отель ---
+            { id: 'ph1', cat: 'pharmacy_hotel', ru: 'У меня болит голова / живот', th: 'ปวดหัว / ปวดท้อง{P}', tr: 'пуат хуа / пуат тхонг {PR}', polite: true },
+            { id: 'ph2', cat: 'pharmacy_hotel', ru: 'Нужен солнцезащитный крем', th: 'ต้องการครีมกันแดด{P}', tr: 'тонг-кан крим ган дэт {PR}', polite: true },
+            { id: 'ph3', cat: 'pharmacy_hotel', ru: 'Где ближайшая аптека?', th: 'ร้านขายยาที่ใกล้ที่สุดอยู่ที่ไหน{P}', tr: 'ран кхаай я тхи глай тхи-сут йу тхи най {PR}?', polite: true },
+            { id: 'ph4', cat: 'pharmacy_hotel', ru: 'У меня бронь (в отеле)', th: 'จองห้องพักไว้แล้ว{P}', tr: 'джонг хонг пхак вай лэо {PR}', polite: true },
+            { id: 'ph5', cat: 'pharmacy_hotel', ru: 'Ключ от номера, пожалуйста', th: 'ขอกุญแจห้องด้วย{P}', tr: 'кхор гун-джэ хонг дуаи {PR}', polite: true },
+            { id: 'ph6', cat: 'pharmacy_hotel', ru: 'Не работает кондиционер', th: 'แอร์ไม่ทำงาน{P}', tr: 'э май тхам-нган {PR}', polite: true },
+            { id: 'ph7', cat: 'pharmacy_hotel', ru: 'Хочу продлить номер', th: 'ขอต่อเวลาพักเพิ่ม{P}', tr: 'кхор тхо ве-ла пхак пхем {PR}', polite: true },
+            { id: 'ph8', cat: 'pharmacy_hotel', ru: 'Нужна уборка в номере', th: 'ช่วยทำความสะอาดห้องให้หน่อย{P}', tr: 'чуаи тхам кхвам са-ат хонг хай ной {PR}', polite: true },
+
+            // --- 7. Аренда байка ---
+            { id: 'b1', cat: 'bike', ru: 'Хочу арендовать байк', th: 'ต้องการเช่ามอเตอร์ไซค์{P}', tr: 'тонг-кан чао мо-тер-сай {PR}', polite: true },
+            { id: 'b2', cat: 'bike', ru: 'Сколько стоит за день?', th: 'วันละเท่าไหร่{P}', tr: 'ван ла тхао-рай {PR}?', polite: true },
+            { id: 'b3', cat: 'bike', ru: 'Нужен шлем', th: 'ขอหมวกกันน็อคด้วย{P}', tr: 'кхор муак ган-нок дуаи {PR}', polite: true },
+            { id: 'b4', cat: 'bike', ru: 'Полный бак, пожалуйста (на заправке)', th: 'เต็มถัง{P}', tr: 'тем тханг {PR}', polite: true },
+            { id: 'b5', cat: 'bike', ru: 'Давайте сделаем фото байка', th: 'ขอถ่ายรูปมอเตอร์ไซค์ไว้หน่อยนะ{P}', tr: 'кхор тхаай руп мо-тер-сай вай ной на {PR}', polite: true }
+        ];
+
+        // Базовые цифры
+        const NUMBERS = [
+            { num: '1', th: 'หนึ่ง', tr: 'нынг' },
+            { num: '2', th: 'สอง', tr: 'сонг' },
+            { num: '3', th: 'สาม', tr: 'сам' },
+            { num: '4', th: 'สี่', tr: 'си' },
+            { num: '5', th: 'ห้า', tr: 'ха' },
+            { num: '6', th: 'หก', tr: 'хок' },
+            { num: '7', th: 'เจ็ด', tr: 'джет' },
+            { num: '8', th: 'แปด', tr: 'бпет' },
+            { num: '9', th: 'เก้า', tr: 'гао' },
+            { num: '10', th: 'สิบ', tr: 'сип' },
+            { num: '20', th: 'ยี่สิบ', tr: 'и-сип' },
+            { num: '30', th: 'สามสิบ', tr: 'сам-сип' },
+            { num: '50', th: 'ห้าสิบ', tr: 'ха-сип' },
+            { num: '100', th: 'หนึ่งร้อย', tr: 'нынг-рой' },
+            { num: '500', th: 'ห้าร้อย', tr: 'ха-рой' },
+            { num: '1000', th: 'หนึ่งพัน', tr: 'нынг-пан' }
+        ];
+
+        // ==========================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+        // ==========================================
+        let state = {
+            gender: localStorage.getItem('thai_gender') || 'male', // 'male' | 'female'
+            activeCategory: 'all',
+            searchQuery: '',
+            favorites: JSON.parse(localStorage.getItem('thai_favorites') || '[]')
+        };
+
+        let thaiVoice = null;
+        let toastTimeout = null;
+
+        // ==========================================
+        // 3. ИНИЦИАЛИЗАЦИЯ И SPEECH SYNTHESIS
+        // ==========================================
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => {
+                const voices = window.speechSynthesis.getVoices();
+                thaiVoice = voices.find(v => v.lang.toLowerCase().includes('th')) || null;
+            };
+            loadVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function speakThai(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Озвучка не поддерживается вашим браузером', '⚠️');
+                return;
+            }
+
+            // Останавливаем текущее воспроизведение
+            window.speechSynthesis.cancel();
+
+            // Убираем слэши для более естественного произношения, если они есть
+            const cleanText = text.replace(/\//g, ' ');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'th-TH';
+            utterance.rate = 0.85; // Чуть медленнее для четкости
+
+            if (thaiVoice) {
+                utterance.voice = thaiVoice;
+            } else {
+                // Проверяем еще раз список голосов
+                const voices = window.speechSynthesis.getVoices();
+                const found = voices.find(v => v.lang.toLowerCase().includes('th'));
+                if (found) {
+                    thaiVoice = found;
+                    utterance.voice = found;
+                } else if (voices.length > 0) {
+                    showToast('Тайский голос не найден на устройстве. Попробуйте показать экран.', '🔇');
+                }
+            }
+
+            if (btnElement) {
+                btnElement.classList.add('speaking-active');
+                utterance.onend = () => btnElement.classList.remove('speaking-active');
+                utterance.onerror = () => {
+                    btnElement.classList.remove('speaking-active');
+                    showToast('Не удалось озвучить фразу. Покажите текст на экране.', '⚠️');
+                };
+            }
+
+            try {
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                showToast('Ошибка воспроизведения звука', '⚠️');
+                if (btnElement) btnElement.classList.remove('speaking-active');
+            }
+        }
+
+        // ==========================================
+        // 4. ФОРМАТИРОВАНИЕ ТЕКСТА ПО ПОЛУ
+        // ==========================================
+        function formatPhrase(phrase) {
+            const pTh = state.gender === 'male' ? 'ครับ' : 'ค่ะ';
+            const pTr = state.gender === 'male' ? 'кхрап' : 'кха';
+            const meTh = state.gender === 'male' ? 'ผม' : 'ฉัน';
+            const meTr = state.gender === 'male' ? 'пхом' : 'чан';
+
+            return {
+                ...phrase,
+                thFormatted: phrase.th
+                    .replace(/\{P\}/g, pTh)
+                    .replace(/\{ME_TH\}/g, meTh),
+                trFormatted: phrase.tr
+                    .replace(/\{PR\}/g, pTr)
+                    .replace(/\{ME_TR\}/g, meTr)
+            };
+        }
+
+        // ==========================================
+        // 5. УПРАВЛЕНИЕ ИНТЕРФЕЙСОМ
+        // ==========================================
+        function setGender(gender) {
+            state.gender = gender;
+            localStorage.setItem('thai_gender', gender);
+            updateGenderButtons();
+            renderContent();
+        }
+
+        function updateGenderButtons() {
+            const btnMale = document.getElementById('btn-male');
+            const btnFemale = document.getElementById('btn-female');
+
+            if (state.gender === 'male') {
+                btnMale.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 bg-tropical-600 text-white shadow-sm';
+                btnFemale.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+            } else {
+                btnFemale.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 bg-amber-500 text-white shadow-sm';
+                btnMale.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+            }
+        }
+
+        function setCategory(catId) {
+            state.activeCategory = catId;
+            renderTabs();
+            renderContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search');
+            if (state.searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderContent();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function toggleFavorite(id) {
+            const index = state.favorites.indexOf(id);
+            if (index === -1) {
+                state.favorites.push(id);
+                showToast('Добавлено в избранное', '⭐');
+            } else {
+                state.favorites.splice(index, 1);
+                showToast('Удалено из избранного', '🗑️');
+            }
+            localStorage.setItem('thai_favorites', JSON.stringify(state.favorites));
+            renderTabs();
+            renderContent();
+        }
+
+        // ==========================================
+        // 6. РЕНДЕРИНГ ТАБОВ И КОНТЕНТА
+        // ==========================================
+        function renderTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat.id;
+                const favCount = cat.id === 'favorites' && state.favorites.length > 0 
+                    ? ` <span class="ml-1 px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full text-[10px]">${state.favorites.length}</span>` 
+                    : '';
+                
+                const activeClasses = isActive 
+                    ? 'bg-slate-900 text-white shadow-sm border-slate-900' 
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+
+                return `
+                    <button onclick="setCategory('${cat.id}')" 
+                        class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shrink-0 ${activeClasses}">
+                        <span>${cat.icon}</span>
+                        <span>${cat.name}${favCount}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderContent() {
+            const container = document.getElementById('content-container');
+            const emptyState = document.getElementById('empty-state');
+            const emptyDesc = document.getElementById('empty-state-desc');
+            const emergencyBanner = document.getElementById('emergency-banner');
+
+            // Показ экстренного баннера
+            if (state.activeCategory === 'police' && !state.searchQuery) {
+                emergencyBanner.classList.remove('hidden');
+            } else {
+                emergencyBanner.classList.add('hidden');
+            }
+
+            // Специальный рендер для категории "Цифры" (если нет поискового запроса)
+            if (state.activeCategory === 'numbers' && !state.searchQuery) {
+                emptyState.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm mb-3">
+                        <h2 class="text-base font-bold text-slate-800 mb-1">Базовые цифры для торга</h2>
+                        <p class="text-xs text-slate-500">Нажмите на любую цифру, чтобы услышать произношение</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        ${NUMBERS.map(n => `
+                            <button onclick="speakThai('${n.th}', this)" 
+                                class="bg-white hover:bg-tropical-50/50 active:scale-95 border border-slate-200/80 rounded-2xl p-4 text-left shadow-sm transition-all flex flex-col justify-between group">
+                                <div class="flex items-center justify-between w-full mb-2">
+                                    <span class="text-2xl font-extrabold text-tropical-600">${n.num}</span>
+                                    <span class="w-8 h-8 rounded-full bg-tropical-50 text-tropical-600 group-hover:bg-tropical-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </span>
+                                </div>
+                                <div class="font-thai text-xl font-bold text-slate-800 mb-0.5">${n.th}</div>
+                                <div class="text-xs font-medium text-slate-500">${n.tr}</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            // Фильтрация фраз
+            let filtered = PHRASES.map(formatPhrase).filter(item => {
+                // Фильтр по поиску
+                if (state.searchQuery) {
+                    const matchRu = item.ru.toLowerCase().includes(state.searchQuery);
+                    const matchTr = item.trFormatted.toLowerCase().includes(state.searchQuery);
+                    const matchTh = item.thFormatted.toLowerCase().includes(state.searchQuery);
+                    if (!matchRu && !matchTr && !matchTh) return false;
+                } else {
+                    // Фильтр по категории
+                    if (state.activeCategory === 'favorites') {
+                        if (!state.favorites.includes(item.id)) return false;
+                    } else if (state.activeCategory !== 'all') {
+                        if (item.cat !== state.activeCategory) return false;
+                    }
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (state.activeCategory === 'favorites' && !state.searchQuery) {
+                    emptyDesc.textContent = 'Нажмите на звёздочку ⭐ на любой карточке, чтобы сохранить фразу сюда для быстрого доступа.';
+                } else {
+                    emptyDesc.textContent = 'Попробуйте изменить поисковый запрос или выбрать другую категорию.';
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = filtered.map(item => {
+                const isFav = state.favorites.includes(item.id);
+                // Экранируем кавычки для передачи в onclick
+                const safeTh = item.thFormatted.replace(/'/g, "\\'");
+                const safeRu = item.ru.replace(/'/g, "\\'");
+                const safeTr = item.trFormatted.replace(/'/g, "\\'");
+
+                return `
+                <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <!-- Верхняя строка: Русский перевод + Звездочка -->
+                    <div class="flex items-start justify-between gap-3 mb-2.5">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${item.ru}</h3>
+                        <button onclick="toggleFavorite('${item.id}')" aria-label="В избранное"
+                            class="p-1.5 -mr-1.5 -mt-1 rounded-xl hover:bg-slate-100 transition-colors shrink-0">
+                            <svg class="w-6 h-6 ${isFav ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Тайский текст и транскрипция -->
+                    <div class="bg-slate-50/80 rounded-xl p-3 mb-3.5 border border-slate-100">
+                        <div class="font-thai text-xl sm:text-2xl font-bold text-slate-800 mb-1 leading-relaxed">${item.thFormatted}</div>
+                        <div class="text-sm font-medium text-tropical-700">${item.trFormatted}</div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="speakThai('${safeTh}', this)" 
+                            class="flex-1 bg-tropical-600 hover:bg-tropical-700 active:scale-[0.98] text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all text-sm">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <span>Озвучить</span>
+                        </button>
+                        <button onclick="openFullscreen('${safeRu}', '${safeTh}', '${safeTr}')" 
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 transition-all text-sm"
+                            title="Показать на весь экран">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                            </svg>
+                            <span class="hidden sm:inline">На экран</span>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. МОДАЛЬНОЕ ОКНО И УВЕДОМЛЕНИЯ
+        // ==========================================
+        function openFullscreen(ru, th, tr) {
+            document.getElementById('fs-ru').textContent = ru;
+            document.getElementById('fs-th').textContent = th;
+            document.getElementById('fs-tr').textContent = tr;
+            
+            const playBtn = document.getElementById('fs-play-btn');
+            playBtn.onclick = () => speakThai(th, playBtn);
+
+            document.getElementById('fullscreen-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFullscreen() {
+            document.getElementById('fullscreen-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function showToast(msg, icon = 'ℹ️') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Закрытие модального окна по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeFullscreen();
+        });
+
+        // Запуск при загрузке
+        window.onload = () => {
+            initVoices();
+            updateGenderButtons();
+            renderTabs();
+            renderContent();
+        };
+    </script>
+</body>
+</html>
