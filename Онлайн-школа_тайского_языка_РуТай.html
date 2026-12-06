@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="showroom">
+  <title>Тайский разговорник туриста — офлайн-помощник</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #e6f4ea;
+      --on-positive-container: #145a26;
+      --warning: #bf4800;
+      --warning-container: #fdf0e6;
+      --on-warning-container: #8f3500;
+      --error-container: #fdebec;
+      --on-error-container: #a80010;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      --font-label: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      --font-thai: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-input: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --headline-tracking: -0.035em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --backdrop-scrim: rgb(29 29 31 / 0.72);
+      --focus-ring: 0 0 0 3px var(--primary-container), 0 0 0 5px var(--focus);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.45rem + 1.5vw, 2.65rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --thai-card-size: clamp(1.45rem, 1.25rem + 0.8vw, 1.85rem);
+      --thai-hero-size: clamp(2.25rem, 6vw, 4.5rem);
+
+      /* Spacing scale */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Headline stack (Showroom Treatment #1) */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-lg) var(--space-sm);
+    }
+    .eyebrow {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.06;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 54ch;
+      margin: var(--space-sm) auto 0;
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+    }
+
+    /* Borderless rounded tiles (Showroom Treatment #2) */
+    .tile {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+
+    /* Control bar */
+    .controls-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-2xs);
+    }
+
+    /* Segmented control */
+    .segmented {
+      display: inline-flex;
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+      width: 100%;
+    }
+    .seg-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+    }
+    .seg-btn.is-active {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .seg-btn .thai-inline {
+      font-family: var(--font-thai);
+      letter-spacing: 0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Speech status & setup row */
+    .audio-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      min-height: 36px;
+    }
+    .status-pill.is-ready {
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .status-pill.is-fallback {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+
+    /* Pill buttons (Showroom Treatment #3) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-primary.is-speaking {
+      background-color: var(--tertiary);
+      color: var(--background);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding-inline: var(--space-md);
+    }
+    .btn-ghost:hover {
+      background-color: var(--primary-container);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface-variant);
+      background-color: transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-icon:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-icon.is-fav {
+      color: var(--secondary);
+      background-color: var(--warning-container);
+    }
+
+    /* Offline setup guide */
+    .offline-guide {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+    }
+    .offline-guide.is-open {
+      display: block;
+    }
+    .guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .guide-header h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .guide-card {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .guide-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .guide-card ol {
+      margin: 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .guide-card li strong {
+      color: var(--on-surface);
+    }
+
+    /* Search and Category Bar */
+    .filter-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .search-field-wrap {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-full);
+      color: var(--on-surface);
+      font-size: 1rem;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .text-input.has-clear {
+      padding-right: 48px;
+    }
+    .clear-search-btn {
+      position: absolute;
+      right: 4px;
+      display: none;
+    }
+    .clear-search-btn.is-visible {
+      display: inline-flex;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .cat-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .cat-pill:hover {
+      background-color: var(--surface-container);
+    }
+    .cat-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .cat-count {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .cat-pill.is-active .cat-count {
+      background-color: var(--primary-hover);
+      color: var(--on-primary);
+    }
+
+    /* Interactive Tool Sections (Numbers Builder, Food Builder, Police Guide) */
+    .context-tool {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+    }
+    .context-tool.is-visible {
+      display: block;
+    }
+    .context-tool-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .context-tool-header h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .context-tool-header p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Baht calculator grid */
+    .baht-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .baht-input-card {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .baht-result-card {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .thai-text {
+      font-family: var(--font-thai);
+      letter-spacing: 0;
+      text-transform: none;
+      line-height: 1.4;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .baht-thai-output {
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.15rem);
+      font-weight: 600;
+    }
+    .baht-tr-output {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      color: var(--primary);
+    }
+    .baht-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Food order builder */
+    .food-builder-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .select-input {
+      width: 100%;
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-input);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .food-output {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .food-output-text {
+      flex: 1 1 280px;
+    }
+
+    /* Police safety & emergency numbers */
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .emergency-tile {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: center;
+    }
+    .emergency-num {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      color: var(--error);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .emergency-title {
+      font-weight: 600;
+      margin-top: var(--space-xs);
+      font-size: 0.9375rem;
+    }
+    .emergency-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      margin-top: var(--space-2xs);
+    }
+    .police-rules-list {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      list-style: none;
+    }
+    .police-rules-list li {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      padding-left: var(--space-md);
+      position: relative;
+    }
+    .police-rules-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .police-rules-list li strong {
+      color: var(--on-surface);
+    }
+
+    /* Results meta bar */
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Phrase Card Grid */
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .phrase-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .phrase-card:hover {
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .phrase-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .chip.is-alert {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .phrase-ru {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .phrase-thai {
+      font-size: var(--thai-card-size);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0;
+    }
+    .phrase-tr {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--primary);
+      margin: var(--space-xs) 0 0;
+    }
+    .phrase-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      line-height: 1.45;
+    }
+    .phrase-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .phrase-actions .btn-primary {
+      flex: 1 1 auto;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-2xl) var(--space-lg);
+      text-align: center;
+      display: none;
+    }
+    .empty-state.is-visible {
+      display: block;
+    }
+    .empty-state h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      margin: 0 0 var(--space-xs);
+    }
+    .empty-state p {
+      color: var(--on-surface-variant);
+      max-width: 44ch;
+      margin: 0 auto var(--space-md);
+    }
+
+    /* Pronunciation / Tones reference strip */
+    .tips-section {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .tips-section h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+    }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .tip-tile {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .tip-tile h3 {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 var(--space-xs);
+    }
+    .tip-tile p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Inline toast feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--tertiary);
+      color: var(--background);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-size: 0.875rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fullscreen Show Card Modal */
+    .show-modal {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop-scrim);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 100;
+    }
+    .show-modal.is-open {
+      display: flex;
+    }
+    .show-card {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .show-card.is-night {
+      background-color: var(--tertiary);
+      color: var(--background);
+    }
+    .show-card.is-night .thai-text {
+      color: var(--background);
+    }
+    .show-card.is-night .show-meta,
+    .show-card.is-night .show-tr {
+      color: var(--outline);
+    }
+    .show-card.is-night .btn-secondary {
+      background-color: var(--on-surface-variant);
+      color: var(--background);
+    }
+    .show-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .show-body {
+      text-align: center;
+      padding-block: var(--space-lg);
+    }
+    .show-thai {
+      font-size: var(--thai-hero-size);
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .show-ru {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+      font-weight: 700;
+      margin: var(--space-lg) 0 var(--space-xs);
+    }
+    .show-tr {
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--primary);
+      margin: 0;
+    }
+    .show-meta {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+    .show-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .show-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    footer {
+      padding-block: var(--space-lg) var(--space-xl);
+      border-top: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+    footer p {
+      margin: 0 0 var(--space-xs);
+      max-width: 75ch;
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .tile, .phrase-card, .context-tool, .offline-guide, .tips-section {
+        padding: var(--space-md);
+      }
+      .baht-layout {
+        grid-template-columns: 1fr;
+      }
+      .show-card {
+        padding: var(--space-lg);
+      }
+      .phrase-actions .btn-primary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Headline Stack -->
+    <header class="headline-stack">
+      <p class="eyebrow">Автономный разговорник для Таиланда</p>
+      <h1>Тайский разговорник туриста</h1>
+      <p class="lede">Живые разговорные фразы с озвучкой, русской транскрипцией и крупным экраном для показа собеседнику — на рынке, в кафе, в такси и при общении с полицией.</p>
+    </header>
+
+    <!-- Primary Controls Tile -->
+    <section class="tile" aria-label="Настройки речи и вежливой формы">
+      <div class="controls-panel">
+        <div class="control-group">
+          <span class="field-label" id="gender-label">Ваша вежливая форма (частица в конце фразы)</span>
+          <div class="segmented" role="group" aria-labelledby="gender-label">
+            <button type="button" class="seg-btn is-active" id="btn-gender-male" onclick="setGender('male')">
+              <span>Мужчина</span>
+              <span class="thai-inline">ครับ</span>
+              <span>(кхрап)</span>
+            </button>
+            <button type="button" class="seg-btn" id="btn-gender-female" onclick="setGender('female')">
+              <span>Женщина</span>
+              <span class="thai-inline">ค่ะ / คะ</span>
+              <span>(кха)</span>
+            </button>
+          </div>
+          <span class="field-hint" id="gender-hint">Мужчины добавляют «ครับ» (в быстрой речи «кхап»). Влияет на текст и озвучку всех фраз.</span>
+        </div>
+
+        <div class="control-group">
+          <span class="field-label" id="speed-label">Темп озвучки (Web Speech API)</span>
+          <div class="segmented" role="group" aria-labelledby="speed-label">
+            <button type="button" class="seg-btn is-active" id="btn-speed-normal" onclick="setSpeed(0.9)">Обычный (0.9×)</button>
+            <button type="button" class="seg-btn" id="btn-speed-slow" onclick="setSpeed(0.62)">Медленный (0.6×)</button>
+          </div>
+          <span class="field-hint">Медленный режим помогает расслышать тоны и повторить фразу за диктором.</span>
+        </div>
+      </div>
+
+      <div class="audio-status-row">
+        <div class="status-pill is-fallback" id="tts-status-pill" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="tts-status-text">Проверяем голоса устройства…</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggle-guide-btn" onclick="toggleOfflineGuide()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Как скачать тайский голос офлайн (Android / iOS)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Offline Speech Setup Guide (Collapsible) -->
+    <section class="offline-guide" id="offline-guide" aria-label="Инструкция по офлайн-озвучке">
+      <div class="guide-header">
+        <div>
+          <h2>Подготовка офлайн-озвучки перед поездкой</h2>
+          <p class="field-hint">Синтезатор речи браузера (Web Speech API) использует голоса, установленные в памяти телефона. Скачайте пакет тайского языка заранее по Wi-Fi.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleOfflineGuide()">Свернуть</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>Android (Google TTS)</h3>
+          <ol>
+            <li>Откройте <strong>Настройки → Система</strong> (или «Специальные возможности») → <strong>Язык и ввод → Синтез речи</strong>.</li>
+            <li>Нажмите на значок шестерёнки рядом с <strong>«Речевые сервисы от Google»</strong> → <strong>Установка голосовых данных</strong>.</li>
+            <li>Найдите <strong>Тайский (ไทย / Thailand)</strong> и нажмите «Скачать» (~35 МБ).</li>
+            <li>После загрузки перезапустите браузер — кнопка «Слушать» заработает без интернета.</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h3>iPhone и iPad (iOS / iPadOS)</h3>
+          <ol>
+            <li>Откройте <strong>Настройки → Универсальный доступ → Устный контент</strong>.</li>
+            <li>Выберите пункт <strong>Голоса → Тайский (Thai)</strong>.</li>
+            <li>Нажмите значок загрузки рядом с голосом (например, <strong>Kanya</strong> или улучшенный голос), чтобы сохранить его на устройство.</li>
+            <li>Если в беззвучном режиме нет звука, проверьте боковой тумблер звонка и громкость медиа.</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h3>Если голос недоступен в браузере</h3>
+          <ol>
+            <li>В некоторых встроенных просмотрах и на ПК без языкового пакета Web Speech API может молчать.</li>
+            <li>Нажмите <strong>«Показать экран»</strong> на любой карточке — откроется крупный тайский текст для собеседника.</li>
+            <li>В Таиланде показать фразу на экране телефона — самый надёжный способ избежать ошибки с тонами.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search and Categories -->
+    <section class="filter-section" aria-label="Поиск и категории">
+      <div class="search-row">
+        <div class="search-field-wrap">
+          <label for="search-input" class="field-label">Быстрый поиск по фразам, транскрипции или ситуации</label>
+          <div class="input-box">
+            <input type="text" id="search-input" class="text-input has-clear" placeholder="Например: не остро, скидка, штраф, паспорт, сдача, манго…" oninput="handleSearchInput(this.value)">
+            <button type="button" class="btn-icon clear-search-btn" id="clear-search-btn" aria-label="Очистить поиск" onclick="clearSearch()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-pills" id="category-pills" role="tablist" aria-label="Категории фраз"></div>
+    </section>
+
+    <!-- Context Tool 1: Interactive Thai Baht Number Builder (shown in Numbers category) -->
+    <section class="context-tool" id="tool-numbers" aria-label="Конструктор суммы в батах">
+      <div class="context-tool-header">
+        <div>
+          <h2>Конструктор цены и торга в батах</h2>
+          <p>Введите любую сумму от 0 до 99 999 ฿ — получите правильное тайское чтение (включая «йи-сип» для 20 и «ет» для 1 на конце).</p>
+        </div>
+      </div>
+      <div class="baht-layout">
+        <div class="baht-input-card">
+          <div class="control-group">
+            <label for="baht-amount-input" class="field-label">Сумма в батах (THB)</label>
+            <input type="number" id="baht-amount-input" class="text-input" min="0" max="99999" step="1" value="150" oninput="updateBahtBuilder(this.value)">
+          </div>
+          <div class="control-group">
+            <span class="field-label">Частые купюры и цены</span>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="setBahtPreset(20)">20 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(50)">50 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(100)">100 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(121)">121 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(200)">200 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(500)">500 ฿</button>
+              <button type="button" class="preset-btn" onclick="setBahtPreset(1000)">1000 ฿</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="baht-result-card">
+          <span class="field-label" id="baht-meaning-label">150 бат</span>
+          <div class="thai-text baht-thai-output" id="baht-thai-text">หนึ่งร้อยห้าสิบบาทครับ</div>
+          <div class="baht-tr-output" id="baht-tr-text">нынг рой ха-сип бат кхрап</div>
+          <div class="baht-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="baht-play-btn" data-play-id="baht-builder" data-default-label="Слушать сумму" onclick="speakBahtAmount()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span class="play-label">Слушать сумму</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="showBahtModal()">Показать экран</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="copyBahtText()">Копировать</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Context Tool 2: Food Order Builder (shown in Food category) -->
+    <section class="context-tool" id="tool-food" aria-label="Конструктор заказа в кафе">
+      <div class="context-tool-header">
+        <div>
+          <h2>Конструктор заказа еды и остроты</h2>
+          <p>Соберите готовую фразу «Хочу [блюдо] с [ингредиентом], [острота]» на естественном тайском языке.</p>
+        </div>
+      </div>
+      <div class="food-builder-controls">
+        <div class="control-group">
+          <label for="food-dish-select" class="field-label">Блюдо</label>
+          <select id="food-dish-select" class="select-input" onchange="updateFoodBuilder()">
+            <option value="ต้มยำ|том ям|Том Ям (остро-кислый суп)">Том Ям (суп)</option>
+            <option value="ผัดไทย|пхат тхай|Пад Тай (жареная лапша)">Пад Тай (жареная лапша)</option>
+            <option value="ข้าวผัด|кхао пхат|Као Пад (жареный рис)">Као Пад (жареный рис)</option>
+            <option value="แกงเขียวหวาน|кэнг кхиео ван|Зелёный карри">Зелёный карри</option>
+            <option value="ส้มตำ|сом там|Сом Там (салат из папайи)">Сом Там (салат из папайи)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="food-protein-select" class="field-label">Начинка / белок</label>
+          <select id="food-protein-select" class="select-input" onchange="updateFoodBuilder()">
+            <option value="กุ้ง|гунг|с креветками">Креветки (กุ้ง — гунг)</option>
+            <option value="ไก่|гай|с курицей">Курица (ไก่ — гай)</option>
+            <option value="หมู|му|со свининой">Свинина (หมู — му)</option>
+            <option value="ทะเล|тха-ле|с морепродуктами">Морепродукты (ทะเล — тха-ле)</option>
+            <option value="ผัก|пхак|с овощами">Только овощи (ผัก — пхак)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="food-spice-select" class="field-label">Острота и перец</label>
+          <select id="food-spice-select" class="select-input" onchange="updateFoodBuilder()">
+            <option value="ไม่ใส่พริก|май сай пхрик|совсем без перца чили">Без перца чили (ไม่ใส่พริก)</option>
+            <option value="ไม่เผ็ด|май пхет|не остро">Не остро (ไม่เผ็ด)</option>
+            <option value="เผ็ดน้อย|пхет ной|слегка остро">Чуть-чуть остро (เผ็ดน้อย)</option>
+            <option value="เผ็ดปกติ|пхет поккати|обычная тайская острота">Обычная острота (เผ็ดปกติ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="food-output">
+        <div class="food-output-text">
+          <div class="field-label" id="food-ru-output">Заказ: Том Ям с креветками, совсем без перца чили</div>
+          <div class="thai-text baht-thai-output" id="food-thai-output">เอาต้มยำกุ้ง ไม่ใส่พริกครับ</div>
+          <div class="baht-tr-output" id="food-tr-output">ао том ям гунг, май сай пхрик кхрап</div>
+        </div>
+        <div class="baht-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="food-play-btn" data-play-id="food-builder" data-default-label="Слушать заказ" onclick="speakFoodOrder()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span class="play-label">Слушать заказ</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="showFoodModal()">Показать экран</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Context Tool 3: Police & Safety Reference (shown in Police category) -->
+    <section class="context-tool" id="tool-police" aria-label="Экстренные номера и правила при общении с полицией">
+      <div class="context-tool-header">
+        <div>
+          <h2>Экстренные номера и памятка при остановке полицией</h2>
+          <p>Рекомендации по безопасности: спокойный тон и уважение («сохранение лица») в Таиланде решают больше, чем спор.</p>
+        </div>
+      </div>
+      <div class="emergency-grid">
+        <div class="emergency-tile">
+          <div class="emergency-num">1155</div>
+          <div class="emergency-title">Туристическая полиция</div>
+          <div class="emergency-desc">Круглосуточно, есть англоязычные операторы и переводчики</div>
+        </div>
+        <div class="emergency-tile">
+          <div class="emergency-num">191</div>
+          <div class="emergency-title">Общая полиция</div>
+          <div class="emergency-desc">Экстренный вызов при ДТП, краже или угрозе</div>
+        </div>
+        <div class="emergency-tile">
+          <div class="emergency-num">1669</div>
+          <div class="emergency-title">Скорая помощь</div>
+          <div class="emergency-desc">Неотложная медицинская помощь по всему Таиланду</div>
+        </div>
+        <div class="emergency-tile">
+          <div class="emergency-num">1178</div>
+          <div class="emergency-title">Иммиграционная служба</div>
+          <div class="emergency-desc">Вопросы по визам, продлению и регистрации ТМ30</div>
+        </div>
+      </div>
+      <ul class="police-rules-list">
+        <li><strong>Не отдавайте паспорт в залог:</strong> показывайте паспорт и права в руках, вежливо просите вернуть. Полиция вправе временно забрать только водительское удостоверение.</li>
+        <li><strong>Не подписывайте бумаги вслепую:</strong> если документ написан только по-тайски, попросите время на фотоперевод или переводчика (туристическая полиция 1155).</li>
+        <li><strong>Требуйте квитанцию (ใบเสร็จ):</strong> при оплате официального штрафа просите чек; при сомнениях предложите проехать для оплаты в полицейский участок.</li>
+        <li><strong>Консульская помощь:</strong> при серьёзных ДТП или задержании настаивайте на звонке в консульство или посольство вашей страны.</li>
+      </ul>
+    </section>
+
+    <!-- Results Count -->
+    <div class="results-meta">
+      <span id="results-count">Показано фраз: 0</span>
+      <span id="active-filter-summary">Режим: мужской (ครับ)</span>
+    </div>
+
+    <!-- Phrase Cards Grid -->
+    <section class="phrase-grid" id="phrase-grid" aria-label="Карточки фраз"></section>
+
+    <!-- Empty State -->
+    <section class="empty-state" id="empty-state" aria-live="polite">
+      <h2 id="empty-title">Подходящих фраз не найдено</h2>
+      <p id="empty-desc">Попробуйте изменить поисковый запрос или переключиться на все категории.</p>
+      <button type="button" class="btn btn-primary" onclick="resetFilters()">Показать все фразы</button>
+    </section>
+
+    <!-- Pronunciation & Cultural Nuances -->
+    <section class="tips-section" aria-label="Памятка по произношению и этикету">
+      <h2>Коротко о произношении и тайском этикете</h2>
+      <div class="tips-grid">
+        <div class="tip-tile">
+          <h3>Придыхание «пх», «кх», «тх»</h3>
+          <p>Сочетание «пх» читается не как «ф», а как русское «п» с лёгким выдохом (как в английском <em>pad</em>). Аналогично «кх» — это резкий выдох после «к», а «тх» — мягкое «т» с выдохом.</p>
+        </div>
+        <div class="tip-tile">
+          <h3>Носовой звук «нг»</h3>
+          <p>В начале и конце слов («нгын» — деньги, «гунг» — креветка) звук «нг» произносится в нос, как английское окончание <em>-ing</em> в слове <em>sing</em>, без отчётливого «г».</p>
+        </div>
+        <div class="tip-tile">
+          <h3>Пять тонов и экран телефона</h3>
+          <p>Тайский язык тональный: одно слово с разной интонацией меняет смысл. Если видите недопонимание — не повышайте голос, улыбнитесь и нажмите «Показать экран».</p>
+        </div>
+        <div class="tip-tile">
+          <h3>Культура «Май пен рай»</h3>
+          <p>Фраза <em>ไม่เป็นไร (май пен рай)</em> — «ничего страшного, всё окей» — основа тайского спокойствия. Улыбка и частицы «кхрап / кха» часто помогают даже в торге.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer with Source Attribution -->
+    <footer>
+      <p><strong>Источники материалов:</strong> разговорники и уроки онлайн-школы тайского языка «РуТай» («15 простых фраз для выживания в Таиланде»), справочники Phuket Cheap Tour, Satang.ru, «Дельфин Тур», neoTHAI, «Дети в лете!», Expatly, словарь официальной и юридической лексики inlingua Bangkok, диалоги Lingo Hero и памятки по взаимодействию с полицией GrandisVillas и Посольства РФ в Таиланде.</p>
+      <p>Приложение работает полностью автономно в браузере. Для голосовой озвучки без интернета скачайте языковой пакет «Тайский (ไทย)» в настройках синтеза речи Android или iOS.</p>
+    </footer>
+  </main>
+
+  <!-- Toast Banner -->
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Fullscreen Show Card Modal -->
+  <div class="show-modal" id="show-modal" role="dialog" aria-modal="true" aria-labelledby="modal-thai" onclick="handleModalBackdropClick(event)">
+    <div class="show-card" id="show-card">
+      <div class="show-top">
+        <span class="chip" id="modal-category">Категория</span>
+        <div class="show-nav-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="modal-contrast-btn" onclick="toggleModalNight()">Ночной контраст</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeShowModal()">Закрыть</button>
+        </div>
+      </div>
+
+      <div class="show-body">
+        <p class="thai-text show-thai" id="modal-thai">สวัสดีครับ</p>
+        <p class="show-ru" id="modal-ru">Здравствуйте</p>
+        <p class="show-tr" id="modal-tr">са-ват-ди кхрап</p>
+        <p class="show-meta" id="modal-note"></p>
+      </div>
+
+      <div class="show-footer">
+        <div class="show-nav-group">
+          <button type="button" class="btn btn-primary" id="modal-play-btn" onclick="speakModalPhrase()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Слушать</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="copyModalPhrase()">Копировать</button>
+        </div>
+        <div class="show-nav-group" id="modal-step-controls">
+          <button type="button" class="btn btn-secondary" id="modal-prev-btn" onclick="stepModal(-1)">← Назад</button>
+          <button type="button" class="btn btn-secondary" id="modal-next-btn" onclick="stepModal(1)">Вперёд →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CATEGORIES = [
+      { id: `all`, label: `Все фразы` },
+      { id: `favorites`, label: `Избранное` },
+      { id: `politeness`, label: `Вежливость и база` },
+      { id: `market`, label: `Рынок и торг` },
+      { id: `food`, label: `Кафе и еда` },
+      { id: `taxi`, label: `Такси и дорога` },
+      { id: `police`, label: `Полиция и штрафы` },
+      { id: `numbers`, label: `Базовые цифры` }
+    ];
+
+    const PHRASES = [
+      // === ВЕЖЛИВОСТЬ И БАЗА ===
+      {
+        id: `pol-hello`,
+        cat: `politeness`,
+        ru: `Здравствуйте (и вежливое прощание)`,
+        thaiM: `สวัสดีครับ`,
+        thaiF: `สวัสดีค่ะ`,
+        trM: `са-ват-ди кхрап`,
+        trF: `са-ват-ди кха`,
+        note: `Универсальное приветствие в любое время дня; также используется при прощании.`,
+        tags: `привет добрый день утро вечер прощание`
+      },
+      {
+        id: `pol-thanks`,
+        cat: `politeness`,
+        ru: `Спасибо`,
+        thaiM: `ขอบคุณครับ`,
+        thaiF: `ขอบคุณค่ะ`,
+        trM: `кхоп-кхун кхрап`,
+        trF: `кхоп-кхун кха`,
+        note: `Добавляйте вежливую частицу в конце — тайцы очень ценят дружелюбный тон.`,
+        tags: `благодарю спасибо большое`
+      },
+      {
+        id: `pol-thanks-alot`,
+        cat: `politeness`,
+        ru: `Большое спасибо!`,
+        thaiM: `ขอบคุณมากครับ`,
+        thaiF: `ขอบคุณมากค่ะ`,
+        trM: `кхоп-кхун маак кхрап`,
+        trF: `кхоп-кхун маак кха`,
+        note: `Усиленная благодарность за помощь, скидку или хороший сервис.`,
+        tags: `огромное спасибо благодарность`
+      },
+      {
+        id: `pol-sorry`,
+        cat: `politeness`,
+        ru: `Извините / Простите`,
+        thaiM: `ขอโทษครับ`,
+        thaiF: `ขอโทษค่ะ`,
+        trM: `кхо-тхот кхрап`,
+        trF: `кхо-тхот кха`,
+        note: `Если случайно задели кого-то, хотите привлечь внимание или извиниться.`,
+        tags: `простите извинение виноват`
+      },
+      {
+        id: `pol-maipenrai`,
+        cat: `politeness`,
+        ru: `Ничего страшного / Всё в порядке / Пожалуйста`,
+        thaiM: `ไม่เป็นไรครับ`,
+        thaiF: `ไม่เป็นไรค่ะ`,
+        trM: `май пен рай кхрап`,
+        trF: `май пен рай кха`,
+        note: `Главная фраза тайского спокойствия: ответ на «спасибо» и на извинения («не бери в голову, всё окей»).`,
+        tags: `пожалуйста не за что нет проблем не бери в голову`
+      },
+      {
+        id: `pol-not-understand`,
+        cat: `politeness`,
+        ru: `Я не понимаю`,
+        thaiM: `ไม่เข้าใจครับ`,
+        thaiF: `ไม่เข้าใจค่ะ`,
+        trM: `май кхао-тяй кхрап`,
+        trF: `май кхао-тяй кха`,
+        note: `После этой фразы местные обычно начинают говорить медленнее или переходят на жесты.`,
+        tags: `не понял непонятно`
+      },
+      {
+        id: `pol-slower`,
+        cat: `politeness`,
+        ru: `Пожалуйста, говорите помедленнее`,
+        thaiM: `กรุณาพูดช้าๆ หน่อยครับ`,
+        thaiF: `กรุณาพูดช้าๆ หน่อยค่ะ`,
+        trM: `ка-ру-на пхут ча-ча ной кхрап`,
+        trF: `ка-ру-на пхут ча-ча ной кха`,
+        note: `Помогает в магазинах, такси и госучреждениях, когда собеседник говорит слишком быстро.`,
+        tags: `медленнее повторите ещё раз`
+      },
+      {
+        id: `pol-english`,
+        cat: `politeness`,
+        ru: `Вы говорите по-английски?`,
+        thaiM: `พูดภาษาอังกฤษได้ไหมครับ`,
+        thaiF: `พูดภาษาอังกฤษได้ไหมคะ`,
+        trM: `пхут пха-са анг-крит дай май кхрап`,
+        trF: `пхут пха-са анг-крит дай май кха`,
+        note: `В вопросах женская частица «คะ» звучит чуть выше и короче.`,
+        tags: `английский язык`
+      },
+      {
+        id: `pol-howareyou`,
+        cat: `politeness`,
+        ru: `Как дела?`,
+        thaiM: `สบายดีไหมครับ`,
+        thaiF: `สบายดีไหมคะ`,
+        trM: `са-бай-ди май кхрап`,
+        trF: `са-бай-ди май кха`,
+        note: `Тёплое начало разговора со знакомыми местными или в небольших лавках.`,
+        tags: `как поживаете`
+      },
+      {
+        id: `pol-good`,
+        cat: `politeness`,
+        ru: `Всё хорошо!`,
+        thaiM: `สบายดีครับ`,
+        thaiF: `สบายดีค่ะ`,
+        trM: `са-бай-ди кхрап`,
+        trF: `са-бай-ди кха`,
+        note: `Стандартный вежливый ответ на «Как дела?».`,
+        tags: `отлично прекрасно`
+      },
+      {
+        id: `pol-yes-no`,
+        cat: `politeness`,
+        ru: `Да / Нет (не так)`,
+        thaiM: `ใช่ครับ / ไม่ใช่ครับ`,
+        thaiF: `ใช่ค่ะ / ไม่ใช่ค่ะ`,
+        trM: `чай кхрап / май чай кхрап`,
+        trF: `чай кха / май чай кха`,
+        note: `Для вежливого отказа от товара лучше говорить «май ао» (не нужно).`,
+        tags: `да нет согласие`
+      },
+      {
+        id: `pol-luck`,
+        cat: `politeness`,
+        ru: `Удачи! / Счастливо!`,
+        thaiM: `โชคดีครับ`,
+        thaiF: `โชคดีค่ะ`,
+        trM: `чок-ди кхрап`,
+        trF: `чок-ди кха`,
+        note: `Тёплое пожелание при прощании с водителями, продавцами и гидами.`,
+        tags: `удачи пока до встречи`
+      },
+      {
+        id: `pol-help`,
+        cat: `politeness`,
+        alert: true,
+        ru: `Помогите, пожалуйста! (экстренно)`,
+        thaiM: `ช่วยด้วยครับ`,
+        thaiF: `ช่วยด้วยค่ะ`,
+        trM: `чуай дуай кхрап`,
+        trF: `чуай дуай кха`,
+        note: `Фраза для срочного привлечения внимания в опасной или экстренной ситуации.`,
+        tags: `помощь sos срочно беда`
+      },
+
+      // === РЫНОК И ТОРГ ===
+      {
+        id: `mkt-price`,
+        cat: `market`,
+        ru: `Сколько это стоит?`,
+        thaiM: `ราคาเท่าไหร่ครับ`,
+        thaiF: `ราคาเท่าไหร่คะ`,
+        trM: `ра-кха тхао-рай кхрап`,
+        trF: `ра-кха тхао-рай кха`,
+        note: `Также часто говорят «นี่เท่าไหร่» (ни тхао-рай) — указывая на конкретный товар.`,
+        tags: `цена стоимость почем`
+      },
+      {
+        id: `mkt-per-piece`,
+        cat: `market`,
+        ru: `Сколько стоит одна штука?`,
+        thaiM: `อันละเท่าไหร่ครับ`,
+        thaiF: `อันละเท่าไหร่คะ`,
+        trM: `ан ла тхао-рай кхрап`,
+        trF: `ан ла тхао-рай кха`,
+        note: `Полезно на ночных рынках, когда товары лежат кучкой без ценника.`,
+        tags: `штука цена фрукты сувениры`
+      },
+      {
+        id: `mkt-expensive`,
+        cat: `market`,
+        ru: `Слишком дорого`,
+        thaiM: `แพงไปครับ`,
+        thaiF: `แพงไปค่ะ`,
+        trM: `пхэнг пай кхрап`,
+        trF: `пхэнг пай кха`,
+        note: `Говорите с лёгкой улыбкой, без раздражения — это мягкий сигнал к торгу.`,
+        tags: `дорого торг цена`
+      },
+      {
+        id: `mkt-discount`,
+        cat: `market`,
+        ru: `Можно сделать скидку? (чуть дешевле)`,
+        thaiM: `ลดหน่อยได้ไหมครับ`,
+        thaiF: `ลดหน่อยได้ไหมคะ`,
+        trM: `лот ной дай май кхрап`,
+        trF: `лот ной дай май кха`,
+        note: `На рынках обычно удаётся снизить цену на 20–30%. Знание тайского радует продавцов.`,
+        tags: `скидка дешевле поторговаться`
+      },
+      {
+        id: `mkt-take-this`,
+        cat: `market`,
+        ru: `Возьму это / Хочу вот это`,
+        thaiM: `เอาอันนี้ครับ`,
+        thaiF: `เอาอันนี้ค่ะ`,
+        trM: `ао ан ни кхрап`,
+        trF: `ао ан ни кха`,
+        note: `Укажите рукой на выбранную вещь, фрукт или блюдо.`,
+        tags: `беру покупаю хочу`
+      },
+      {
+        id: `mkt-no-thanks`,
+        cat: `market`,
+        ru: `Не хочу / Не нужно (вежливый отказ)`,
+        thaiM: `ไม่เอาครับ`,
+        thaiF: `ไม่เอาค่ะ`,
+        trM: `май ао кхрап`,
+        trF: `май ао кха`,
+        note: `В быстрой речи «май ао» звучит почти как «мяу». Вежливый способ отказаться от пакета или навязчивой услуги.`,
+        tags: `не надо отказ пакет`
+      },
+      {
+        id: `mkt-size`,
+        cat: `market`,
+        ru: `Есть другой размер или цвет?`,
+        thaiM: `มีไซส์อื่นหรือสีอื่นไหมครับ`,
+        thaiF: `มีไซส์อื่นหรือสีอื่นไหมคะ`,
+        trM: `ми сай ын ры си ын май кхрап`,
+        trF: `ми сай ын ры си ын май кха`,
+        note: `Для одежды, обуви и головных уборов на рынках и в торговых центрах.`,
+        tags: `размер цвет одежда`
+      },
+      {
+        id: `mkt-tryon`,
+        cat: `market`,
+        ru: `Можно примерить?`,
+        thaiM: `ลองได้ไหมครับ`,
+        thaiF: `ลองได้ไหมคะ`,
+        trM: `лонг дай май кхрап`,
+        trF: `лонг дай май кха`,
+        note: `При покупке одежды или обуви.`,
+        tags: `примерить одежда`
+      },
+      {
+        id: `mkt-fresh`,
+        cat: `market`,
+        ru: `Это свежее?`,
+        thaiM: `ของนี้สดไหมครับ`,
+        thaiF: `ของนี้สดไหมคะ`,
+        trM: `кхонг ни сот май кхрап`,
+        trF: `кхонг ни сот май кха`,
+        note: `Актуально при покупке фруктов, морепродуктов и уличной еды.`,
+        tags: `свежий фрукты рыба морепродукты`
+      },
+      {
+        id: `mkt-change`,
+        cat: `market`,
+        ru: `Есть ли у вас сдача?`,
+        thaiM: `มีเงินทอนไหมครับ`,
+        thaiF: `มีเงินทอนไหมคะ`,
+        trM: `ми нгын тхон май кхрап`,
+        trF: `ми нгын тхон май кха`,
+        note: `Уточните заранее, если протягиваете крупную купюру 500 или 1000 бат.`,
+        tags: `сдача купюра деньги`
+      },
+      {
+        id: `mkt-keep-change`,
+        cat: `market`,
+        ru: `Сдачи не нужно (чаевые)`,
+        thaiM: `ไม่ต้องทอนครับ`,
+        thaiF: `ไม่ต้องทอนค่ะ`,
+        trM: `май тонг тхон кхрап`,
+        trF: `май тонг тхон кха`,
+        note: `Естественный способ поблагодарить таксиста, курьера или официанта, оставив сдачу.`,
+        tags: `чаевые сдача не нужна`
+      },
+      {
+        id: `mkt-qr`,
+        cat: `market`,
+        ru: `Можно оплатить переводом по QR (PromptPay)?`,
+        thaiM: `โอนด้วยคิวอาร์ได้ไหมครับ`,
+        thaiF: `โอนด้วยคิวอาร์ได้ไหมคะ`,
+        trM: `он дуай кью-ар дай май кхрап`,
+        trF: `он дуай кью-ар дай май кха`,
+        note: `Для оплаты через тайские банки или туристические QR-приложения.`,
+        tags: `оплата карта qr promptpay`
+      },
+
+      // === КАФЕ И ЕДА ===
+      {
+        id: `food-menu`,
+        cat: `food`,
+        ru: `Меню, пожалуйста`,
+        thaiM: `ขอเมนูหน่อยครับ`,
+        thaiF: `ขอเมนูหน่อยค่ะ`,
+        trM: `кхо ме-ну ной кхрап`,
+        trF: `кхо ме-ну ной кха`,
+        note: `Также можно спросить «มีเมนูรูปไหม» (ми ме-ну руп май) — «есть меню с картинками?».`,
+        tags: `меню ресторан кафе`
+      },
+      {
+        id: `food-order-tomyum`,
+        cat: `food`,
+        ru: `Хочу Том Ям с креветками`,
+        thaiM: `เอาต้มยำกุ้งครับ`,
+        thaiF: `เอาต้มยำกุ้งค่ะ`,
+        trM: `ао том ям гунг кхрап`,
+        trF: `ао том ям гунг кха`,
+        note: `Схема «เอา (ао) + название блюда» работает в любом кафе и макашнице.`,
+        tags: `заказ суп том ям креветки`
+      },
+      {
+        id: `food-not-spicy`,
+        cat: `food`,
+        ru: `Не остро, пожалуйста`,
+        thaiM: `ไม่เผ็ดครับ`,
+        thaiF: `ไม่เผ็ดค่ะ`,
+        trM: `май пхет кхрап`,
+        trF: `май пхет кха`,
+        note: `Главная фраза туриста в кафе. Для детей: «ทำไม่เผ็ดสำหรับเด็ก» (тхам май пхет самрап дек).`,
+        tags: `не острое специи ребёнок`
+      },
+      {
+        id: `food-no-chili`,
+        cat: `food`,
+        ru: `Не добавляйте перец чили`,
+        thaiM: `ไม่ใส่พริกครับ`,
+        thaiF: `ไม่ใส่พริกค่ะ`,
+        trM: `май сай пхрик кхрап`,
+        trF: `май сай пхрик кха`,
+        note: `Надёжнее, чем просто «не остро» — повар вообще не положит острый перец.`,
+        tags: `перец чили без специй`
+      },
+      {
+        id: `food-no-sugar`,
+        cat: `food`,
+        ru: `Без сахара`,
+        thaiM: `ไม่ใส่น้ำตาลครับ`,
+        thaiF: `ไม่ใส่น้ำตาลค่ะ`,
+        trM: `май сай нам-тан кхрап`,
+        trF: `май сай нам-тан кха`,
+        note: `Незаменимо при заказе фруктовых шейков, тайского чая и кофе (по умолчанию их делают очень сладкими).`,
+        tags: `сахар шейк кофе чай`
+      },
+      {
+        id: `food-no-nuts`,
+        cat: `food`,
+        ru: `Без орехов`,
+        thaiM: `ไม่ใส่ถั่วครับ`,
+        thaiF: `ไม่ใส่ถั่วค่ะ`,
+        trM: `май сай тхуа кхрап`,
+        trF: `май сай тхуа кха`,
+        note: `Во многие блюда (особенно в Пад Тай и салаты) по умолчанию добавляют дроблёный арахис.`,
+        tags: `орехи арахис аллергия`
+      },
+      {
+        id: `food-allergy-seafood`,
+        cat: `food`,
+        alert: true,
+        ru: `У меня аллергия на морепродукты`,
+        thaiM: `ผมแพ้อาหารทะเลครับ`,
+        thaiF: `ดิฉันแพ้อาหารทะเลค่ะ`,
+        trM: `пхом пхэ а-хан тха-ле кхрап`,
+        trF: `ди-чан пхэ а-хан тха-ле кха`,
+        note: `Важно: рыбный соус (нам пла) и креветочная паста встречаются во многих тайских соусах.`,
+        tags: `аллергия морепродукты врач`
+      },
+      {
+        id: `food-water-ice`,
+        cat: `food`,
+        ru: `Воды и льда, пожалуйста`,
+        thaiM: `ขอน้ำเปล่ากับน้ำแข็งครับ`,
+        thaiF: `ขอน้ำเปล่ากับน้ำแข็งค่ะ`,
+        trM: `кхо нам плао кап нам кхэнг кхрап`,
+        trF: `кхо нам плао кап нам кхэнг кха`,
+        note: `«Нам плао» — чистая питьевая вода без газа, «нам кхэнг» — лёд.`,
+        tags: `вода лёд напиток`
+      },
+      {
+        id: `food-delicious`,
+        cat: `food`,
+        ru: `Очень вкусно!`,
+        thaiM: `อร่อยมากครับ`,
+        thaiF: `อร่อยมากค่ะ`,
+        trM: `а-рой маак кхрап`,
+        trF: `а-рой маак кха`,
+        note: `Искренняя похвала, от которой повар и хозяин кафе сразу расцветают в улыбке.`,
+        tags: `вкусно похвала`
+      },
+      {
+        id: `food-bill`,
+        cat: `food`,
+        ru: `Счёт, пожалуйста`,
+        thaiM: `เช็คบิลด้วยครับ`,
+        thaiF: `เช็คบิลด้วยค่ะ`,
+        trM: `чек бин дуай кхрап`,
+        trF: `чек бин дуай кха`,
+        note: `В уличных кафе часто говорят и «เก็บตังค์ด้วย» (кеп танг дуай) — «примите расчёт».`,
+        tags: `счёт оплата чек`
+      },
+
+      // === ТАКСИ И ДОРОГА ===
+      {
+        id: `tax-meter`,
+        cat: `taxi`,
+        ru: `Включите счётчик, пожалуйста`,
+        thaiM: `เปิดมิเตอร์ด้วยครับ`,
+        thaiF: `เปิดมิเตอร์ด้วยค่ะ`,
+        trM: `пыт ми-тер дуай кхрап`,
+        trF: `пыт ми-тер дуай кха`,
+        note: `В Бангкоке и крупных городах поездка по таксометру обычно выгоднее фиксированной цены.`,
+        tags: `таксометр счётчик такси`
+      },
+      {
+        id: `tax-howmuch`,
+        cat: `taxi`,
+        ru: `Сколько стоит доехать сюда?`,
+        thaiM: `ไปที่นี่ราคาเท่าไหร่ครับ`,
+        thaiF: `ไปที่นี่ราคาเท่าไหร่คะ`,
+        trM: `пай тхи ни ра-кха тхао-рай кхрап`,
+        trF: `пай тхи ни ра-кха тхао-рай кха`,
+        note: `Покажите точку на карте или в тук-туке/мототакси, где нет счётчика.`,
+        tags: `цена тук-тук мототакси`
+      },
+      {
+        id: `tax-address`,
+        cat: `taxi`,
+        ru: `Отвезите меня по этому адресу`,
+        thaiM: `ไปส่งตามที่อยู่นี้ครับ`,
+        thaiF: `ไปส่งตามที่อยู่นี้ค่ะ`,
+        trM: `пай сонг там тхи-ю ни кхрап`,
+        trF: `пай сонг там тхи-ю ни кха`,
+        note: `Покажите карточку отеля или адрес на тайском языке на экране телефона.`,
+        tags: `адрес отель маршрут`
+      },
+      {
+        id: `tax-airport`,
+        cat: `taxi`,
+        ru: `В аэропорт, пожалуйста`,
+        thaiM: `ไปสนามบินครับ`,
+        thaiF: `ไปสนามบินค่ะ`,
+        trM: `пай са-нам-бин кхрап`,
+        trF: `пай са-нам-бин кха`,
+        note: `Если в Бангкоке два аэропорта, уточните водителю «Суварнабхуми» или «Дон Мыанг».`,
+        tags: `аэропорт самолёт рейс`
+      },
+      {
+        id: `tax-stop`,
+        cat: `taxi`,
+        ru: `Остановите здесь, пожалуйста`,
+        thaiM: `จอดที่นี่ครับ`,
+        thaiF: `จอดที่นี่ค่ะ`,
+        trM: `джот тхи ни кхрап`,
+        trF: `джот тхи ни кха`,
+        note: `Используйте, когда подъехали к нужному входу или перекрёстку.`,
+        tags: `стоп остановка`
+      },
+      {
+        id: `tax-songthaew`,
+        cat: `taxi`,
+        ru: `Высадите меня здесь (в сонгтэо)`,
+        thaiM: `ขอลงตรงนี้ครับ`,
+        thaiF: `ขอลงตรงนี้ค่ะ`,
+        trM: `кхо лонг тронг ни кхрап`,
+        trF: `кхо лонг тронг ни кха`,
+        note: `В открытых маршрутных пикапах (сонгтэо) сначала нажмите кнопку звонка под крышей.`,
+        tags: `сонгтэо маршрутка выйти`
+      },
+      {
+        id: `tax-directions`,
+        cat: `taxi`,
+        ru: `Прямо / Налево / Направо`,
+        thaiM: `ตรงไป / เลี้ยวซ้าย / เลี้ยวขวา`,
+        thaiF: `ตรงไป / เลี้ยวซ้าย / เลี้ยวขวา`,
+        trM: `тронг пай / лиео сай / лиео кхуа`,
+        trF: `тронг пай / лиео сай / лиео кхуа`,
+        note: `Удобно подсказывать водителю на последних метрах до вашего кондо или переулка (сой).`,
+        tags: `направление поворот прямо налево направо`
+      },
+      {
+        id: `tax-toilet`,
+        cat: `taxi`,
+        ru: `Где находится туалет?`,
+        thaiM: `ห้องน้ำอยู่ที่ไหนครับ`,
+        thaiF: `ห้องน้ำอยู่ที่ไหนคะ`,
+        trM: `хонг-нам ю тхи най кхрап`,
+        trF: `хонг-нам ю тхи най кха`,
+        note: `Самый частый вопрос в дороге, торговых центрах и кафе.`,
+        tags: `туалет уборная`
+      },
+      {
+        id: `tax-lost`,
+        cat: `taxi`,
+        ru: `Я заблудился(лась), покажите на карте`,
+        thaiM: `หลงทาง ช่วยชี้ในแผนที่ให้หน่อยครับ`,
+        thaiF: `หลงทาง ช่วยชี้ในแผนที่ให้หน่อยค่ะ`,
+        trM: `лонг тханг, чуай чи най пхэн-тхи хай ной кхрап`,
+        trF: `лонг тханг, чуай чи най пхэн-тхи хай ной кха`,
+        note: `Откройте офлайн-карту на телефоне и покажите экран прохожему.`,
+        tags: `заблудился карта дорога`
+      },
+      {
+        id: `tax-hotwater`,
+        cat: `taxi`,
+        ru: `В номере нет горячей воды`,
+        thaiM: `ในห้องไม่มีน้ำอุ่นครับ`,
+        thaiF: `ในห้องไม่มีน้ำอุ่นค่ะ`,
+        trM: `най хонг май ми нам ун кхрап`,
+        trF: `най хонг май ми нам ун кха`,
+        note: `Для общения на ресепшене отеля. Если сломан душ: «ฝักบัวเสีย» (фак-буа сиа).`,
+        tags: `отель номер душ вода`
+      },
+      {
+        id: `tax-rental`,
+        cat: `taxi`,
+        ru: `Есть ли страховка и шлемы? (аренда байка)`,
+        thaiM: `มีประกันกับหมวกกันน็อคไหมครับ`,
+        thaiF: `มีประกันกับหมวกกันน็อคไหมคะ`,
+        trM: `ми пра-кан кап муак кан-нок май кхрап`,
+        trF: `ми пра-кан кап муак кан-нок май кха`,
+        note: `Обязательно сфотографируйте байк/авто со всех сторон до выезда и надевайте шлем (штраф полиции 500–1000 ฿).`,
+        tags: `мотобайк аренда шлем страховка`
+      },
+
+      // === ПОЛИЦИЯ, ШТРАФЫ И ДОКУМЕНТЫ ===
+      {
+        id: `plc-slow-thai`,
+        cat: `police`,
+        ru: `Говорите медленно, я плохо понимаю по-тайски`,
+        thaiM: `กรุณาพูดช้าๆ ผมไม่ค่อยเข้าใจภาษาไทยครับ`,
+        thaiF: `กรุณาพูดช้าๆ ดิฉันไม่ค่อยเข้าใจภาษาไทยค่ะ`,
+        trM: `ка-ру-на пхут ча-ча, пхом май кхой кхао-тяй пха-са тхай кхрап`,
+        trF: `ка-ру-на пхут ча-ча, ди-чан май кхой кхао-тяй пха-са тхай кха`,
+        note: `Спокойная вежливая фраза сразу задаёт конструктивный тон при проверке на дороге.`,
+        tags: `полиция проверка медленно непонятно`
+      },
+      {
+        id: `plc-docs`,
+        cat: `police`,
+        ru: `Вот мой паспорт и международные права`,
+        thaiM: `นี่คือหนังสือเดินทางกับใบขับขี่ระหว่างประเทศครับ`,
+        thaiF: `นี่คือหนังสือเดินทางกับใบขับขี่ระหว่างประเทศค่ะ`,
+        trM: `ни кхы нанг-сы дын-тханг кап бай кхап-кхи ра-ванг пра-тхет кхрап`,
+        trF: `ни кхы нанг-сы дын-тханг кап бай кхап-кхи ра-ванг пра-тхет кха`,
+        note: `Для управления байком или авто в Таиланде требуется МВУ с открытой нужной категорией (A для байка).`,
+        tags: `паспорт права документы проверка`
+      },
+      {
+        id: `plc-tourist`,
+        cat: `police`,
+        ru: `Я приехал(а) в Таиланд как турист`,
+        thaiM: `ผมมาท่องเที่ยวครับ`,
+        thaiF: `ดิฉันมาท่องเที่ยวค่ะ`,
+        trM: `пхом ма тхонг-тхиео кхрап`,
+        trF: `ди-чан ма тхонг-тхиео кха`,
+        note: `Краткий ответ на стандартный вопрос полицейского или офицера иммиграции о цели визита.`,
+        tags: `турист отдых виза`
+      },
+      {
+        id: `plc-explain-rule`,
+        cat: `police`,
+        ru: `Не совсем понял(а) это правило, объясните, пожалуйста`,
+        thaiM: `ขอโทษครับ ไม่เข้าใจกฎนี้ ช่วยอธิบายได้ไหมครับ`,
+        thaiF: `ขอโทษค่ะ ไม่เข้าใจกฎนี้ ช่วยอธิบายได้ไหมคะ`,
+        trM: `кхо-тхот кхрап, май кхао-тяй кот ни, чуай атхибай дай май кхрап`,
+        trF: `кхо-тхот кха, май кхао-тяй кот ни, чуай атхибай дай май кха`,
+        note: `Вместо спора попросите объяснить нарушение (например, запрещённую парковку или красный свет).`,
+        tags: `закон правило нарушение объяснить`
+      },
+      {
+        id: `plc-ticket-why`,
+        cat: `police`,
+        ru: `За что выписан этот штраф / квитанция?`,
+        thaiM: `ใบสั่งนี้สำหรับอะไรครับ`,
+        thaiF: `ใบสั่งนี้สำหรับอะไรคะ`,
+        trM: `бай санг ни сам-рап а-рай кхрап`,
+        trF: `бай санг ни сам-рап а-рай кха`,
+        note: `«Бай санг» — официальный штрафной талон / протокол полиции.`,
+        tags: `штраф протокол причина`
+      },
+      {
+        id: `plc-fine-amount`,
+        cat: `police`,
+        ru: `Сколько составляет штраф?`,
+        thaiM: `ต้องจ่ายค่าปรับเท่าไหร่ครับ`,
+        thaiF: `ต้องจ่ายค่าปรับเท่าไหร่คะ`,
+        trM: `тонг тяй кха прап тхао-рай кхрап`,
+        trF: `тонг тяй кха прап тхао-рай кха`,
+        note: `«Кха прап» — сумма штрафа. Уточняйте точную сумму до оплаты.`,
+        tags: `сумма штраф оплата`
+      },
+      {
+        id: `plc-pay-station`,
+        cat: `police`,
+        ru: `Можно оплатить штраф в полицейском участке?`,
+        thaiM: `จ่ายค่าปรับที่สถานีตำรวจได้ไหมครับ`,
+        thaiF: `จ่ายค่าปรับที่สถานีตำรวจได้ไหมคะ`,
+        trM: `тяй кха прап тхи са-тха-ни там-руат дай май кхрап`,
+        trF: `тяй кха прап тхи са-тха-ни там-руат дай май кха`,
+        note: `Официальный способ оплаты с оформлением квитанции через кассу участка.`,
+        tags: `участок полиция оплатить штраф`
+      },
+      {
+        id: `plc-receipt`,
+        cat: `police`,
+        ru: `Мне нужна квитанция (чек об оплате)`,
+        thaiM: `ขอใบเสร็จด้วยครับ`,
+        thaiF: `ขอใบเสร็จด้วยค่ะ`,
+        trM: `кхо бай-сет дуай кхрап`,
+        trF: `кхо бай-сет дуай кха`,
+        note: `Всегда сохраняйте квитанцию о штрафе — с ней вас не оштрафуют повторно за то же самое в этот день.`,
+        tags: `квитанция чек штраф доказательство`
+      },
+      {
+        id: `plc-translate-before-sign`,
+        cat: `police`,
+        alert: true,
+        ru: `Дайте прочитать и перевести документ перед подписью`,
+        thaiM: `ขออ่านและแปลเอกสารก่อนเซ็นครับ`,
+        thaiF: `ขออ่านและแปลเอกสารก่อนเซ็นค่ะ`,
+        trM: `кхо ан лэ плэ эк-ка-сан кон сен кхрап`,
+        trF: `кхо ан лэ плэ эк-ка-сан кон сен кха`,
+        note: `Важно: никогда не подписывайте протокол или договор на тайском языке, не переведя его суть.`,
+        tags: `подпись документ перевод договор протокол`
+      },
+      {
+        id: `plc-where-sign`,
+        cat: `police`,
+        ru: `Где нужно поставить подпись?`,
+        thaiM: `เซ็นตรงไหนครับ`,
+        thaiF: `เซ็นตรงไหนคะ`,
+        trM: `сен тронг най кхрап`,
+        trF: `сен тронг най кха`,
+        note: `Используйте только после того, как поняли содержание документа (в банке, иммиграции, аренде).`,
+        tags: `подпись банк виза анкета`
+      },
+      {
+        id: `plc-tourist-police`,
+        cat: `police`,
+        alert: true,
+        ru: `Пожалуйста, позовите туристическую полицию или переводчика`,
+        thaiM: `กรุณาเรียกตำรวจท่องเที่ยวหรือล่ามให้หน่อยครับ`,
+        thaiF: `กรุณาเรียกตำรวจท่องเที่ยวหรือล่ามให้หน่อยค่ะ`,
+        trM: `ка-ру-на риек там-руат тхонг-тхиео ры лам хай ной кхрап`,
+        trF: `ка-ру-на риек там-руат тхонг-тхиео ры лам хай ной кха`,
+        note: `Единый номер туристической полиции Таиланда — 1155.`,
+        tags: `1155 переводчик туристическая полиция спор дтп`
+      },
+      {
+        id: `plc-lost-passport`,
+        cat: `police`,
+        alert: true,
+        ru: `Я потерял(а) паспорт / У меня украли сумку`,
+        thaiM: `หนังสือเดินทางหาย / ถูกขโมยกระเป๋าครับ`,
+        thaiF: `หนังสือเดินทางหาย / ถูกขโมยกระเป๋าค่ะ`,
+        trM: `нанг-сы дын-тханг хай / тхук кха-мой кра-пао кхрап`,
+        trF: `нанг-сы дын-тханг хай / тхук кха-мой кра-пао кха`,
+        note: `Для получения нового свидетельства на возвращение сначала нужен рапорт из местной полиции (ใบแจ้งความ).`,
+        tags: `потерял паспорт кража сумка кошелёк`
+      },
+      {
+        id: `plc-call-police-doctor`,
+        cat: `police`,
+        alert: true,
+        ru: `Позвоните в полицию / Вызовите врача`,
+        thaiM: `โทรตำรวจให้หน่อย / ต้องการพบหมอครับ`,
+        thaiF: `โทรตำรวจให้หน่อย / ต้องการพบหมอค่ะ`,
+        trM: `тхо там-руат хай ной / тонг-кан пхоп мо кхрап`,
+        trF: `тхо там-руат хай ной / тонг-кан пхоп мо кха`,
+        note: `Также можно набрать 191 (полиция) или 1669 (скорая помощь).`,
+        tags: `191 1669 скорая врач авария дтп`
+      },
+      {
+        id: `plc-visa-extend`,
+        cat: `police`,
+        ru: `Я хочу продлить визу (в иммиграционном бюро)`,
+        thaiM: `ขอต่ออายุวีซ่าครับ`,
+        thaiF: `ขอต่ออายุวีซ่าค่ะ`,
+        trM: `кхо то а-ю ви-за кхрап`,
+        trF: `кхо то а-ю ви-за кха`,
+        note: `Иммиграционное бюро: «สำนักงานตรวจคนเข้าเมือง» (сам-нгаан труат кхон кхао-мыанг).`,
+        tags: `виза продление иммиграция 90 дней`
+      },
+      {
+        id: `plc-what-docs`,
+        cat: `police`,
+        ru: `Какие документы нужны?`,
+        thaiM: `ต้องใช้เอกสารอะไรบ้างครับ`,
+        thaiF: `ต้องใช้เอกสารอะไรบ้างคะ`,
+        trM: `тонг чай эк-ка-сан а-рай банг кхрап`,
+        trF: `тонг чай эк-ка-сан а-рай банг кха`,
+        note: `В госучреждениях всегда берите с собой и оригинал (ตัวจริง), и подписанную копию (สำเนา).`,
+        tags: `документы копия оригинал справка банк`
+      },
+
+      // === БАЗОВЫЕ ЦИФРЫ ===
+      {
+        id: `num-0-5`,
+        cat: `numbers`,
+        ru: `0, 1, 2, 3, 4, 5`,
+        thaiM: `ศูนย์ หนึ่ง สอง สาม สี่ ห้า`,
+        thaiF: `ศูนย์ หนึ่ง สอง สาม สี่ ห้า`,
+        trM: `сун, нынг, сонг, сам, си, ха`,
+        trF: `сун, нынг, сонг, сам, си, ха`,
+        note: `Запомните «ха» (5): смех тайцев в переписке «555» читается «ха-ха-ха».`,
+        tags: `ноль один два три четыре пять цифры`
+      },
+      {
+        id: `num-6-10`,
+        cat: `numbers`,
+        ru: `6, 7, 8, 9, 10`,
+        thaiM: `หก เจ็ด แปด เก้า สิบ`,
+        thaiF: `หก เจ็ด แปด เก้า สิบ`,
+        trM: `хок, джет, пэт, као, сип`,
+        trF: `хок, джет, пэт, као, сип`,
+        note: `Числа от 11 до 19 строятся как «сип + цифра», кроме 11 («сип-ет»).`,
+        tags: `шесть семь восемь девять десять цифры`
+      },
+      {
+        id: `num-11-20`,
+        cat: `numbers`,
+        ru: `11, 12, 15, 20`,
+        thaiM: `สิบเอ็ด สิบสอง สิบห้า ยี่สิบ`,
+        thaiF: `สิบเอ็ด สิบสอง สิบห้า ยี่สิบ`,
+        trM: `сип-ет, сип-сонг, сип-ха, йи-сип`,
+        trF: `сип-ет, сип-сонг, сип-ха, йи-сип`,
+        note: `Особые правила: 20 — «йи-сип» (а не «сонг-сип»), а единица на конце (11, 21, 31) читается «ет».`,
+        tags: `одиннадцать двенадцать пятнадцать двадцать`
+      },
+      {
+        id: `num-tens`,
+        cat: `numbers`,
+        ru: `30, 40, 50, 100`,
+        thaiM: `สามสิบ สี่สิบ ห้าสิบ หนึ่งร้อย`,
+        thaiF: `สามสิบ สี่สิบ ห้าสิบ หนึ่งร้อย`,
+        trM: `сам-сип, си-сип, ха-сип, нынг рой`,
+        trF: `сам-сип, си-сип, ха-сип, нынг рой`,
+        note: `100 бат — «нынг рой бат», 200 бат — «сонг рой бат».`,
+        tags: `тридцать сорок пятьдесят сто бат`
+      },
+      {
+        id: `num-big`,
+        cat: `numbers`,
+        ru: `500, 1 000, 10 000`,
+        thaiM: `ห้าร้อย หนึ่งพัน หนึ่งหมื่น`,
+        thaiF: `ห้าร้อย หนึ่งพัน หนึ่งหมื่น`,
+        trM: `ха рой, нынг пхан, нынг мын`,
+        trF: `ха рой, нынг пхан, нынг мын`,
+        note: `Используйте конструктор цены выше, чтобы быстро озвучить и показать любую точную сумму.`,
+        tags: `пятьсот тысяча десять тысяч`
+      }
+    ];
+
+    const appState = {
+      gender: `male`,
+      speed: 0.9,
+      activeCat: `all`,
+      searchQuery: ``,
+      favorites: [],
+      bahtAmount: 150,
+      modalNight: false
+    };
+
+    let activeSpeechId = null;
+    let currentFilteredIds = [];
+    let currentModalMode = `phrase`; // 'phrase' | 'custom'
+    let currentModalPhraseId = null;
+    let currentCustomModalData = { thai: ``, ru: ``, tr: ``, note: ``, catLabel: `` };
+    let cachedThaiVoice = null;
+    let toastTimer = null;
+
+    function getPoliteText(phrase, isQuestionOverride) {
+      if (appState.gender === `male`) {
+        return { thai: phrase.thaiM, tr: phrase.trM };
+      }
+      return { thai: phrase.thaiF, tr: phrase.trF };
+    }
+
+    function getCategoryLabel(catId) {
+      const found = CATEGORIES.find((c) => c.id === catId);
+      return found ? found.label : `Фраза`;
+    }
+
+    function showToast(message) {
+      const el = document.getElementById(`toast-banner`);
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          gender: appState.gender,
+          speed: appState.speed,
+          activeCat: appState.activeCat,
+          favorites: appState.favorites,
+          bahtAmount: appState.bahtAmount,
+          modalNight: appState.modalNight
+        });
+      } catch (e) {
+        // Non-blocking persistence guard
+      }
+    }
+
+    function detectThaiVoice() {
+      if (!(`speechSynthesis` in window)) {
+        updateTtsStatus(false, `Синтезатор речи не поддерживается в этом браузере — используйте «Показать экран».`);
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      const thaiVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(`th`));
+      if (thaiVoices.length > 0) {
+        cachedThaiVoice = thaiVoices.find((v) => v.localService) || thaiVoices[0];
+        const modeText = cachedThaiVoice.localService ? `локально (офлайн готов)` : `системный голос`;
+        updateTtsStatus(true, `Тайский голос найден: ${cachedThaiVoice.name} — ${modeText}`);
+      } else if (voices.length > 0) {
+        cachedThaiVoice = null;
+        updateTtsStatus(false, `Тайский пакет (th-TH) не найден на устройстве — скачайте его по инструкции или показывайте экран.`);
+      } else {
+        updateTtsStatus(false, `Голоса ещё загружаются или нужен офлайн-пакет th-TH (см. инструкцию).`);
+      }
+    }
+
+    function updateTtsStatus(isReady, text) {
+      const pill = document.getElementById(`tts-status-pill`);
+      const label = document.getElementById(`tts-status-text`);
+      if (!pill || !label) return;
+      pill.classList.toggle(`is-ready`, isReady);
+      pill.classList.toggle(`is-fallback`, !isReady);
+      label.textContent = text;
+    }
+
+    function stopSpeech() {
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.cancel();
+      }
+      activeSpeechId = null;
+      refreshPlayingButtons();
+    }
+
+    function refreshPlayingButtons() {
+      const buttons = document.querySelectorAll(`[data-play-id]`);
+      buttons.forEach((btn) => {
+        const id = btn.getAttribute(`data-play-id`);
+        const isSpeaking = activeSpeechId === id;
+        btn.classList.toggle(`is-speaking`, isSpeaking);
+        const span = btn.querySelector(`.play-label`);
+        const defaultLabel = btn.getAttribute(`data-default-label`) || `Слушать`;
+        if (span) {
+          span.textContent = isSpeaking ? `Стоп` : defaultLabel;
+        }
+      });
+      const modalPlayBtn = document.getElementById(`modal-play-btn`);
+      if (modalPlayBtn) {
+        const isModalSpeaking = activeSpeechId === `modal`;
+        modalPlayBtn.classList.toggle(`is-speaking`, isModalSpeaking);
+        const mSpan = modalPlayBtn.querySelector(`span`);
+        if (mSpan) mSpan.textContent = isModalSpeaking ? `Стоп` : `Слушать`;
+      }
+    }
+
+    function speakThai(text, sourceId) {
+      if (!(`speechSynthesis` in window)) {
+        showToast(`Озвучка недоступна в этом браузере. Используйте «Показать экран».`);
+        return;
+      }
+      if (activeSpeechId === sourceId) {
+        stopSpeech();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices() || [];
+      const thaiVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(`th`) && v.localService)
+        || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(`th`))
+        || cachedThaiVoice;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = `th-TH`;
+      utterance.rate = appState.speed;
+      if (thaiVoice) {
+        utterance.voice = thaiVoice;
+      }
+
+      activeSpeechId = sourceId;
+      refreshPlayingButtons();
+
+      utterance.onend = () => {
+        if (activeSpeechId === sourceId) {
+          activeSpeechId = null;
+          refreshPlayingButtons();
+        }
+      };
+      utterance.onerror = () => {
+        if (activeSpeechId === sourceId) {
+          activeSpeechId = null;
+          refreshPlayingButtons();
+        }
+        showToast(`Не удалось озвучить — проверьте пакет th-TH или нажмите «Показать экран».`);
+      };
+
+      try {
+        window.speechSynthesis.speak(utterance);
+        if (!thaiVoice && voices.length > 0) {
+          showToast(`Голос th-TH не найден — проверьте громкость или скачайте пакет в настройках.`);
+        }
+      } catch (e) {
+        activeSpeechId = null;
+        refreshPlayingButtons();
+        showToast(`Синтезатор речи заблокирован — используйте «Показать экран».`);
+      }
+    }
+
+    function setGender(gender) {
+      appState.gender = gender === `female` ? `female` : `male`;
+      const maleBtn = document.getElementById(`btn-gender-male`);
+      const femaleBtn = document.getElementById(`btn-gender-female`);
+      const hint = document.getElementById(`gender-hint`);
+      if (maleBtn) maleBtn.classList.toggle(`is-active`, appState.gender === `male`);
+      if (femaleBtn) femaleBtn.classList.toggle(`is-active`, appState.gender === `female`);
+      if (hint) {
+        hint.textContent = appState.gender === `male`
+          ? `Мужчины добавляют «ครับ» (кхрап; в быстрой речи звучит как «кхап»).`
+          : `Женщины добавляют «ค่ะ» (кха) в утверждениях и «คะ» (кха высоким тоном) в вопросах.`;
+      }
+      updateBahtBuilder(appState.bahtAmount);
+      updateFoodBuilder();
+      renderPhrases();
+      if (currentModalMode === `phrase` && currentModalPhraseId) {
+        openShowModal(currentModalPhraseId);
+      }
+      persistState();
+    }
+
+    function setSpeed(rate) {
+      appState.speed = rate;
+      const normalBtn = document.getElementById(`btn-speed-normal`);
+      const slowBtn = document.getElementById(`btn-speed-slow`);
+      if (normalBtn) normalBtn.classList.toggle(`is-active`, rate >= 0.8);
+      if (slowBtn) slowBtn.classList.toggle(`is-active`, rate < 0.8);
+      persistState();
+    }
+
+    function toggleOfflineGuide() {
+      const guide = document.getElementById(`offline-guide`);
+      if (!guide) return;
+      guide.classList.toggle(`is-open`);
+    }
+
+    function setCategory(catId) {
+      appState.activeCat = catId;
+      renderCategoryPills();
+      updateContextTools();
+      renderPhrases();
+      persistState();
+    }
+
+    function updateContextTools() {
+      const numTool = document.getElementById(`tool-numbers`);
+      const foodTool = document.getElementById(`tool-food`);
+      const policeTool = document.getElementById(`tool-police`);
+      if (numTool) numTool.classList.toggle(`is-visible`, appState.activeCat === `numbers`);
+      if (foodTool) foodTool.classList.toggle(`is-visible`, appState.activeCat === `food`);
+      if (policeTool) policeTool.classList.toggle(`is-visible`, appState.activeCat === `police`);
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val.trim();
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.classList.toggle(`is-visible`, appState.searchQuery.length > 0);
+      renderPhrases();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById(`search-input`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      handleSearchInput(``);
+    }
+
+    function resetFilters() {
+      appState.activeCat = `all`;
+      const input = document.getElementById(`search-input`);
+      if (input) input.value = ``;
+      appState.searchQuery = ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.classList.remove(`is-visible`);
+      renderCategoryPills();
+      updateContextTools();
+      renderPhrases();
+      persistState();
+    }
+
+    function toggleFavorite(id) {
+      const idx = appState.favorites.indexOf(id);
+      if (idx === -1) {
+        appState.favorites.push(id);
+        showToast(`Добавлено в «Избранное»`);
+      } else {
+        appState.favorites.splice(idx, 1);
+        showToast(`Удалено из «Избранного»`);
+      }
+      renderCategoryPills();
+      renderPhrases();
+      persistState();
+    }
+
+    function getFilteredPhrases() {
+      const q = appState.searchQuery.toLowerCase();
+      return PHRASES.filter((p) => {
+        if (appState.activeCat === `favorites` && !appState.favorites.includes(p.id)) {
+          return false;
+        }
+        if (appState.activeCat !== `all` && appState.activeCat !== `favorites` && p.cat !== appState.activeCat) {
+          return false;
+        }
+        if (!q) return true;
+        const haystack = `${p.ru} ${p.thaiM} ${p.thaiF} ${p.trM} ${p.trF} ${p.note} ${p.tags}`.toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById(`category-pills`);
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map((c) => {
+        let count = PHRASES.length;
+        if (c.id === `favorites`) {
+          count = appState.favorites.length;
+        } else if (c.id !== `all`) {
+          count = PHRASES.filter((p) => p.cat === c.id).length;
+        }
+        const activeClass = appState.activeCat === c.id ? ` is-active` : ``;
+        const starPrefix = c.id === `favorites` ? `★ ` : ``;
+        return `<button type="button" role="tab" aria-selected="${appState.activeCat === c.id}" class="cat-pill${activeClass}" onclick="setCategory('${c.id}')"><span>${starPrefix}${c.label}</span><span class="cat-count">${count}</span></button>`;
+      }).join(``);
+    }
+
+    function renderPhrases() {
+      const grid = document.getElementById(`phrase-grid`);
+      const emptyState = document.getElementById(`empty-state`);
+      const emptyTitle = document.getElementById(`empty-title`);
+      const emptyDesc = document.getElementById(`empty-desc`);
+      const countEl = document.getElementById(`results-count`);
+      const summaryEl = document.getElementById(`active-filter-summary`);
+      if (!grid) return;
+
+      const list = getFilteredPhrases();
+      currentFilteredIds = list.map((p) => p.id);
+
+      if (countEl) {
+        countEl.textContent = `Показано фраз: ${list.length}`;
+      }
+      if (summaryEl) {
+        const genderLabel = appState.gender === `male` ? `мужская форма (ครับ)` : `женская форма (ค่ะ / คะ)`;
+        summaryEl.textContent = `Вежливое обращение: ${genderLabel}`;
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = ``;
+        if (emptyState) emptyState.classList.add(`is-visible`);
+        if (emptyTitle && emptyDesc) {
+          if (appState.activeCat === `favorites` && appState.favorites.length === 0) {
+            emptyTitle.textContent = `Список «Избранное» пока пуст`;
+            emptyDesc.textContent = `Нажмите на звёздочку в углу любой карточки, чтобы сохранить самые нужные фразы под рукой для быстрого офлайн-доступа.`;
+          } else {
+            emptyTitle.textContent = `Подходящих фраз не найдено`;
+            emptyDesc.textContent = `Попробуйте другой поисковый запрос (например, «счёт», «скидка», «паспорт») или сбросьте фильтры.`;
+          }
+        }
+        return;
+      }
+
+      if (emptyState) emptyState.classList.remove(`is-visible`);
+
+      grid.innerHTML = list.map((p) => {
+        const textObj = getPoliteText(p);
+        const isFav = appState.favorites.includes(p.id);
+        const catLabel = getCategoryLabel(p.cat);
+        const chipClass = p.alert ? `chip is-alert` : `chip`;
+        const isSpeaking = activeSpeechId === p.id;
+        return `
+          <article class="phrase-card">
+            <div>
+              <div class="phrase-card-top">
+                <span class="${chipClass}">${catLabel}</span>
+                <button type="button" class="btn-icon${isFav ? ` is-fav` : ``}" aria-label="${isFav ? `Убрать из избранного` : `Добавить в избранное`}" aria-pressed="${isFav}" onclick="toggleFavorite('${p.id}')">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="${isFav ? `currentColor` : `none`}" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+              <h3 class="phrase-ru">${p.ru}</h3>
+              <p class="thai-text phrase-thai" lang="th">${textObj.thai}</p>
+              <p class="phrase-tr">${textObj.tr}</p>
+              <p class="phrase-note">${p.note}</p>
+            </div>
+            <div class="phrase-actions">
+              <button type="button" class="btn btn-primary btn-sm${isSpeaking ? ` is-speaking` : ``}" data-play-id="${p.id}" onclick="playPhrase('${p.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span class="play-label">${isSpeaking ? `Стоп` : `Слушать`}</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openShowModal('${p.id}')">Показать экран</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="copyPhrase('${p.id}')">Копировать</button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function playPhrase(id) {
+      const p = PHRASES.find((item) => item.id === id);
+      if (!p) return;
+      const textObj = getPoliteText(p);
+      speakThai(textObj.thai, p.id);
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(`Скопировано в буфер обмена`);
+          return;
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        showToast(`Скопировано в буфер обмена`);
+      } catch (err) {
+        showToast(`Не удалось скопировать — выделите текст вручную`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyPhrase(id) {
+      const p = PHRASES.find((item) => item.id === id);
+      if (!p) return;
+      const textObj = getPoliteText(p);
+      copyTextToClipboard(textObj.thai);
+    }
+
+    // === BAHT NUMBER BUILDER ===
+    const THAI_DIGITS = [`ศูนย์`, `หนึ่ง`, `สอง`, `สาม`, `สี่`, `ห้า`, `หก`, `เจ็ด`, `แปด`, `เก้า`];
+    const RU_DIGITS = [`сун`, `нынг`, `сонг`, `сам`, `си`, `ха`, `хок`, `джет`, `пэт`, `као`];
+
+    function convertThaiInteger(num) {
+      if (num === 0) return { thai: `ศูนย์`, tr: `сун` };
+      const thaiParts = [];
+      const trParts = [];
+
+      const myn = Math.floor(num / 10000);
+      const remAfterMyn = num % 10000;
+      const phan = Math.floor(remAfterMyn / 1000);
+      const remAfterPhan = remAfterMyn % 1000;
+      const roi = Math.floor(remAfterPhan / 100);
+      const remAfterRoi = remAfterPhan % 100;
+      const sip = Math.floor(remAfterRoi / 10);
+      const unit = remAfterRoi % 10;
+
+      if (myn > 0) {
+        thaiParts.push(`${THAI_DIGITS[myn]}หมื่น`);
+        trParts.push(`${RU_DIGITS[myn]} мын`);
+      }
+      if (phan > 0) {
+        thaiParts.push(`${THAI_DIGITS[phan]}พัน`);
+        trParts.push(`${RU_DIGITS[phan]} пхан`);
+      }
+      if (roi > 0) {
+        thaiParts.push(`${THAI_DIGITS[roi]}ร้อย`);
+        trParts.push(`${RU_DIGITS[roi]} рой`);
+      }
+      if (sip > 0) {
+        if (sip === 1) {
+          thaiParts.push(`สิบ`);
+          trParts.push(`сип`);
+        } else if (sip === 2) {
+          thaiParts.push(`ยี่สิบ`);
+          trParts.push(`йи-сип`);
+        } else {
+          thaiParts.push(`${THAI_DIGITS[sip]}สิบ`);
+          trParts.push(`${RU_DIGITS[sip]}-сип`);
+        }
+      }
+      if (unit > 0) {
+        const hasHigher = num >= 10;
+        if (unit === 1 && hasHigher) {
+          thaiParts.push(`เอ็ด`);
+          trParts.push(`ет`);
+        } else {
+          thaiParts.push(THAI_DIGITS[unit]);
+          trParts.push(RU_DIGITS[unit]);
+        }
+      }
+      return {
+        thai: thaiParts.join(``),
+        tr: trParts.join(` `)
+      };
+    }
+
+    function getBahtOutputData(val) {
+      let n = parseInt(val, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      if (n > 99999) n = 99999;
+      const converted = convertThaiInteger(n);
+      const particleThai = appState.gender === `male` ? `ครับ` : `ค่ะ`;
+      const particleTr = appState.gender === `male` ? `кхрап` : `кха`;
+      return {
+        num: n,
+        ru: `${n.toLocaleString(`ru-RU`)} бат`,
+        thai: `${converted.thai}บาท${particleThai}`,
+        tr: `${converted.tr} бат ${particleTr}`
+      };
+    }
+
+    function updateBahtBuilder(val) {
+      let n = parseInt(val, 10);
+      if (isNaN(n)) n = 0;
+      if (n < 0) n = 0;
+      if (n > 99999) n = 99999;
+      appState.bahtAmount = n;
+
+      const data = getBahtOutputData(n);
+      const labelEl = document.getElementById(`baht-meaning-label`);
+      const thaiEl = document.getElementById(`baht-thai-text`);
+      const trEl = document.getElementById(`baht-tr-text`);
+      if (labelEl) labelEl.textContent = data.ru;
+      if (thaiEl) thaiEl.textContent = data.thai;
+      if (trEl) trEl.textContent = data.tr;
+      persistState();
+    }
+
+    function setBahtPreset(val) {
+      const input = document.getElementById(`baht-amount-input`);
+      if (input) input.value = val;
+      updateBahtBuilder(val);
+    }
+
+    function speakBahtAmount() {
+      const data = getBahtOutputData(appState.bahtAmount);
+      speakThai(data.thai, `baht-builder`);
+    }
+
+    function showBahtModal() {
+      const data = getBahtOutputData(appState.bahtAmount);
+      openCustomShowModal({
+        catLabel: `Цена в батах`,
+        thai: data.thai,
+        ru: data.ru,
+        tr: data.tr,
+        note: `Можете показать эту сумму продавцу или таксисту при обсуждении цены.`
+      });
+    }
+
+    function copyBahtText() {
+      const data = getBahtOutputData(appState.bahtAmount);
+      copyTextToClipboard(data.thai);
+    }
+
+    // === FOOD ORDER BUILDER ===
+    function getFoodOrderData() {
+      const dishSel = document.getElementById(`food-dish-select`);
+      const protSel = document.getElementById(`food-protein-select`);
+      const spiceSel = document.getElementById(`food-spice-select`);
+      if (!dishSel || !protSel || !spiceSel) {
+        return { ru: ``, thai: ``, tr: `` };
+      }
+      const [dThai, dTr, dRu] = dishSel.value.split(`|`);
+      const [pThai, pTr, pRu] = protSel.value.split(`|`);
+      const [sThai, sTr, sRu] = spiceSel.value.split(`|`);
+      const particleThai = appState.gender === `male` ? `ครับ` : `ค่ะ`;
+      const particleTr = appState.gender === `male` ? `кхрап` : `кха`;
+
+      return {
+        ru: `Заказ: ${dRu} ${pRu}, ${sRu}`,
+        thai: `เอา${dThai}${pThai} ${sThai}${particleThai}`,
+        tr: `ао ${dTr} ${pTr}, ${sTr} ${particleTr}`
+      };
+    }
+
+    function updateFoodBuilder() {
+      const data = getFoodOrderData();
+      const ruEl = document.getElementById(`food-ru-output`);
+      const thaiEl = document.getElementById(`food-thai-output`);
+      const trEl = document.getElementById(`food-tr-output`);
+      if (ruEl) ruEl.textContent = data.ru;
+      if (thaiEl) thaiEl.textContent = data.thai;
+      if (trEl) trEl.textContent = data.tr;
+    }
+
+    function speakFoodOrder() {
+      const data = getFoodOrderData();
+      if (data.thai) speakThai(data.thai, `food-builder`);
+    }
+
+    function showFoodModal() {
+      const data = getFoodOrderData();
+      openCustomShowModal({
+        catLabel: `Заказ в кафе`,
+        thai: data.thai,
+        ru: data.ru,
+        tr: data.tr,
+        note: `Покажите экран официанту или повару на уличном рынке.`
+      });
+    }
+
+    // === FULLSCREEN SHOW MODAL ===
+    function openShowModal(id) {
+      const p = PHRASES.find((item) => item.id === id);
+      if (!p) return;
+      currentModalMode = `phrase`;
+      currentModalPhraseId = id;
+      const textObj = getPoliteText(p);
+
+      const modal = document.getElementById(`show-modal`);
+      const catEl = document.getElementById(`modal-category`);
+      const thaiEl = document.getElementById(`modal-thai`);
+      const ruEl = document.getElementById(`modal-ru`);
+      const trEl = document.getElementById(`modal-tr`);
+      const noteEl = document.getElementById(`modal-note`);
+      const stepControls = document.getElementById(`modal-step-controls`);
+
+      if (catEl) {
+        catEl.textContent = getCategoryLabel(p.cat);
+        catEl.className = p.alert ? `chip is-alert` : `chip`;
+      }
+      if (thaiEl) thaiEl.textContent = textObj.thai;
+      if (ruEl) ruEl.textContent = p.ru;
+      if (trEl) trEl.textContent = textObj.tr;
+      if (noteEl) noteEl.textContent = p.note;
+      if (stepControls) stepControls.style.display = currentFilteredIds.length > 1 ? `flex` : `none`;
+      if (modal) modal.classList.add(`is-open`);
+      refreshPlayingButtons();
+    }
+
+    function openCustomShowModal(data) {
+      currentModalMode = `custom`;
+      currentModalPhraseId = null;
+      currentCustomModalData = data;
+
+      const modal = document.getElementById(`show-modal`);
+      const catEl = document.getElementById(`modal-category`);
+      const thaiEl = document.getElementById(`modal-thai`);
+      const ruEl = document.getElementById(`modal-ru`);
+      const trEl = document.getElementById(`modal-tr`);
+      const noteEl = document.getElementById(`modal-note`);
+      const stepControls = document.getElementById(`modal-step-controls`);
+
+      if (catEl) {
+        catEl.textContent = data.catLabel;
+        catEl.className = `chip`;
+      }
+      if (thaiEl) thaiEl.textContent = data.thai;
+      if (ruEl) ruEl.textContent = data.ru;
+      if (trEl) trEl.textContent = data.tr;
+      if (noteEl) noteEl.textContent = data.note || ``;
+      if (stepControls) stepControls.style.display = `none`;
+      if (modal) modal.classList.add(`is-open`);
+      refreshPlayingButtons();
+    }
+
+    function closeShowModal() {
+      const modal = document.getElementById(`show-modal`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target && event.target.id === `show-modal`) {
+        closeShowModal();
+      }
+    }
+
+    function toggleModalNight() {
+      appState.modalNight = !appState.modalNight;
+      const card = document.getElementById(`show-card`);
+      const btn = document.getElementById(`modal-contrast-btn`);
+      if (card) card.classList.toggle(`is-night`, appState.modalNight);
+      if (btn) btn.textContent = appState.modalNight ? `Дневной контраст` : `Ночной контраст`;
+      persistState();
+    }
+
+    function speakModalPhrase() {
+      if (currentModalMode === `custom`) {
+        speakThai(currentCustomModalData.thai, `modal`);
+        return;
+      }
+      const p = PHRASES.find((item) => item.id === currentModalPhraseId);
+      if (!p) return;
+      const textObj = getPoliteText(p);
+      speakThai(textObj.thai, `modal`);
+    }
+
+    function copyModalPhrase() {
+      if (currentModalMode === `custom`) {
+        copyTextToClipboard(currentCustomModalData.thai);
+        return;
+      }
+      const p = PHRASES.find((item) => item.id === currentModalPhraseId);
+      if (!p) return;
+      const textObj = getPoliteText(p);
+      copyTextToClipboard(textObj.thai);
+    }
+
+    function stepModal(delta) {
+      if (currentModalMode !== `phrase` || currentFilteredIds.length === 0) return;
+      const idx = currentFilteredIds.indexOf(currentModalPhraseId);
+      if (idx === -1) return;
+      const nextIdx = (idx + delta + currentFilteredIds.length) % currentFilteredIds.length;
+      openShowModal(currentFilteredIds[nextIdx]);
+    }
+
+    document.addEventListener(`keydown`, (e) => {
+      const modal = document.getElementById(`show-modal`);
+      if (!modal || !modal.classList.contains(`is-open`)) return;
+      if (e.key === `Escape`) closeShowModal();
+      if (e.key === `ArrowLeft`) stepModal(-1);
+      if (e.key === `ArrowRight`) stepModal(1);
+    });
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.gender === `male` || saved.gender === `female`) appState.gender = saved.gender;
+            if (typeof saved.speed === `number`) appState.speed = saved.speed;
+            if (typeof saved.activeCat === `string` && CATEGORIES.some((c) => c.id === saved.activeCat)) {
+              appState.activeCat = saved.activeCat;
+            }
+            if (Array.isArray(saved.favorites)) {
+              appState.favorites = saved.favorites.filter((id) => PHRASES.some((p) => p.id === id));
+            }
+            if (typeof saved.bahtAmount === `number`) {
+              appState.bahtAmount = Math.max(0, Math.min(99999, Math.round(saved.bahtAmount)));
+            }
+            if (typeof saved.modalNight === `boolean`) {
+              appState.modalNight = saved.modalNight;
+            }
+          }
+        } catch (e) {
+          // Proceed with defaults
+        }
+      }
+
+      const bahtInput = document.getElementById(`baht-amount-input`);
+      if (bahtInput) bahtInput.value = appState.bahtAmount;
+
+      const card = document.getElementById(`show-card`);
+      const contrastBtn = document.getElementById(`modal-contrast-btn`);
+      if (card) card.classList.toggle(`is-night`, appState.modalNight);
+      if (contrastBtn) contrastBtn.textContent = appState.modalNight ? `Дневной контраст` : `Ночной контраст`;
+
+      setSpeed(appState.speed);
+      setGender(appState.gender);
+      renderCategoryPills();
+      updateContextTools();
+      updateBahtBuilder(appState.bahtAmount);
+      updateFoodBuilder();
+      renderPhrases();
+
+      detectThaiVoice();
+      if (`speechSynthesis` in window && typeof window.speechSynthesis.onvoiceschanged !== `undefined`) {
+        window.speechSynthesis.onvoiceschanged = detectThaiVoice;
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
